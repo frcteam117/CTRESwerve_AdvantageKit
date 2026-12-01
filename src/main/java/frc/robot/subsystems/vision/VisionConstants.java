@@ -7,6 +7,9 @@
 
 package frc.robot.subsystems.vision;
 
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Radians;
+
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Rotation3d;
@@ -24,15 +27,15 @@ public class VisionConstants {
 
   public static final double fuelDiameter = 0.1500124; // in meters; in inches it's 5.906
 
-  public static final double estimatedDistanceRatio = 6.5;
-
+  public static final double estimatedDistanceRatio = 1.1;
+  public static final double estimatedDistanceOffset = 0.0; // m
   // Robot to camera transforms
   // (Not used by Limelight, configure in web UI instead)
   // in meters
   public static Transform3d robotToCamera0 =
       new Transform3d(0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 3, Math.toRadians(180)));
   public static Transform3d robotToCamera1 =
-      new Transform3d(0.265, -0.244, 0.220, new Rotation3d(0, Math.PI / 3, -Math.PI / 2));
+      new Transform3d(0.07, -0.19, 0.53, new Rotation3d(0, Math.PI / 2, -Math.PI / 2));
   public static Transform3d robotToCamera2 = // ESTIMATE:
       new Transform3d(-0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 4, Math.toRadians(45)));
 
@@ -48,6 +51,14 @@ public class VisionConstants {
   public static double camera0SensorDiameter = 0.014; // in meters; mm=14; thriftiestcam
   public static double camera1SensorDiameter = 0.014; // in meters; mm=14; thriftiestcam
   public static double camera2SensorDiameter = 0.014; // in meters; mm=14; thriftycam
+
+  public static double camer0VertFOV = Degrees.of(56).in(Radians);
+  public static double camer1VertFOV = Degrees.of(56).in(Radians);
+  public static double camer2VertFOV = Degrees.of(48).in(Radians);
+
+  public static double camer0HorFOV = Degrees.of(82).in(Radians);
+  public static double camer1HorFOV = Degrees.of(82).in(Radians);
+  public static double camer2HorFOV = Degrees.of(71).in(Radians);
 
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;

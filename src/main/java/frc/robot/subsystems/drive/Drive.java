@@ -104,13 +104,17 @@ public class Drive extends SubsystemBase {
   private TunableDouble driveKV =
       new TunableDouble("Drive/drivekV", TunerConstants.BackLeft.DriveMotorGains.kV);
 
+  private final TargetManagerConsumer targetManagerConsumer;
+
   public Drive(
+      TargetManagerConsumer targetManagerConsumer,
       GyroIO gyroIO,
       ModuleIO flModuleIO,
       ModuleIO frModuleIO,
       ModuleIO blModuleIO,
       ModuleIO brModuleIO) {
     this.gyroIO = gyroIO;
+    this.targetManagerConsumer = targetManagerConsumer;
     modules[0] = new Module(flModuleIO, 0, TunerConstants.FrontLeft);
     modules[1] = new Module(frModuleIO, 1, TunerConstants.FrontRight);
     modules[2] = new Module(blModuleIO, 2, TunerConstants.BackLeft);
@@ -167,6 +171,8 @@ public class Drive extends SubsystemBase {
       module.periodic();
     }
     odometryLock.unlock();
+
+    targetManagerConsumer.accept(getPose());
 
     // Stop moving when disabled
     if (DriverStation.isDisabled()) {
@@ -388,5 +394,10 @@ public class Drive extends SubsystemBase {
     for (int i = 0; i < 4; ++i) {
       modules[i].setCoastMode(coast);
     }
+  }
+
+  @FunctionalInterface
+  public static interface TargetManagerConsumer {
+    public void accept(Pose2d robotPose);
   }
 }

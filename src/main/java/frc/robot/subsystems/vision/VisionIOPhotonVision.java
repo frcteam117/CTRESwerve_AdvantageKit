@@ -10,11 +10,7 @@ package frc.robot.subsystems.vision;
 import static frc.robot.subsystems.vision.VisionConstants.*;
 
 import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.networktables.DoubleArraySubscriber;
-import edu.wpi.first.networktables.DoubleSubscriber;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.math.geometry.Translation2d;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -35,48 +31,48 @@ public class VisionIOPhotonVision implements VisionIO {
    * @param name The configured name of the camera.
    * @param robotToCamera The 3D position of the camera relative to the robot.
    */
-  private final NetworkTableInstance nt = NetworkTableInstance.getDefault();
+  // private final NetworkTableInstance nt = NetworkTableInstance.getDefault();
 
-  NetworkTable table = nt.getTable("RubikPiDetectionData");
+  // NetworkTable table = nt.getTable("RubikPiDetectionData");
 
-  NetworkTable jessie1SubTable = table.getSubTable("Jessie1Results");
-  DoubleSubscriber numResultsSub1 =
-      jessie1SubTable.getDoubleTopic("NumberOfResults").subscribe(0.0);
-  DoubleArraySubscriber confidencesSub1 =
-      jessie1SubTable.getDoubleArrayTopic("Confidences").subscribe(new double[0]);
-  DoubleArraySubscriber class_idsSub1 =
-      jessie1SubTable.getDoubleArrayTopic("ClassIDs").subscribe(new double[0]);
-  DoubleArraySubscriber widthsSub1 =
-      jessie1SubTable.getDoubleArrayTopic("ResultWidths").subscribe(new double[0]);
-  DoubleArraySubscriber heightsSub1 =
-      jessie1SubTable.getDoubleArrayTopic("ResultHeights").subscribe(new double[0]);
+  // NetworkTable jessie1SubTable = table.getSubTable("Jessie1Results");
+  // DoubleSubscriber numResultsSub1 =
+  //     jessie1SubTable.getDoubleTopic("NumberOfResults").subscribe(0.0);
+  // DoubleArraySubscriber confidencesSub1 =
+  //     jessie1SubTable.getDoubleArrayTopic("Confidences").subscribe(new double[0]);
+  // DoubleArraySubscriber class_idsSub1 =
+  //     jessie1SubTable.getDoubleArrayTopic("ClassIDs").subscribe(new double[0]);
+  // DoubleArraySubscriber widthsSub1 =
+  //     jessie1SubTable.getDoubleArrayTopic("ResultWidths").subscribe(new double[0]);
+  // DoubleArraySubscriber heightsSub1 =
+  //     jessie1SubTable.getDoubleArrayTopic("ResultHeights").subscribe(new double[0]);
   // DoubleArraySubscriber angles =
   // jessie1SubTable.getDoubleArrayTopic("ResultsAngles").subscribe(new double[0]);
   // not really important for a game where the pieces are spheres ^^^
-  DoubleArraySubscriber centerXsSub1 =
-      jessie1SubTable.getDoubleArrayTopic("ResultCenterXs").subscribe(new double[0]);
-  DoubleArraySubscriber centerYsSub1 =
-      jessie1SubTable.getDoubleArrayTopic("ResultCenterYs").subscribe(new double[0]);
-  // ===
-  NetworkTable jessie2SubTable = table.getSubTable("Jessie2Results");
-  DoubleSubscriber numResultsSub2 =
-      jessie2SubTable.getDoubleTopic("NumberOfResults").subscribe(0.0);
-  DoubleArraySubscriber confidencesSub2 =
-      jessie2SubTable.getDoubleArrayTopic("Confidences").subscribe(new double[0]);
-  DoubleArraySubscriber class_idsSub2 =
-      jessie2SubTable.getDoubleArrayTopic("ClassIDs").subscribe(new double[0]);
-  DoubleArraySubscriber widthsSub2 =
-      jessie2SubTable.getDoubleArrayTopic("ResultWidths").subscribe(new double[0]);
-  DoubleArraySubscriber heightsSub2 =
-      jessie2SubTable.getDoubleArrayTopic("ResultHeights").subscribe(new double[0]);
-  // DoubleArraySubscriber angles =
-  // jessie2SubTable.getDoubleArrayTopic("ResultsAngles").subscribe(new double[0]);
-  // not really important for a game where the pieces are spheres ^^^
-  DoubleArraySubscriber centerXsSub2 =
-      jessie2SubTable.getDoubleArrayTopic("ResultCenterXs").subscribe(new double[0]);
-  DoubleArraySubscriber centerYsSub2 =
-      jessie2SubTable.getDoubleArrayTopic("ResultCenterYs").subscribe(new double[0]);
-  //
+  // DoubleArraySubscriber centerXsSub1 =
+  //     jessie1SubTable.getDoubleArrayTopic("ResultCenterXs").subscribe(new double[0]);
+  // DoubleArraySubscriber centerYsSub1 =
+  //     jessie1SubTable.getDoubleArrayTopic("ResultCenterYs").subscribe(new double[0]);
+  // // ===
+  // NetworkTable jessie2SubTable = table.getSubTable("Jessie2Results");
+  // DoubleSubscriber numResultsSub2 =
+  //     jessie2SubTable.getDoubleTopic("NumberOfResults").subscribe(0.0);
+  // DoubleArraySubscriber confidencesSub2 =
+  //     jessie2SubTable.getDoubleArrayTopic("Confidences").subscribe(new double[0]);
+  // DoubleArraySubscriber class_idsSub2 =
+  //     jessie2SubTable.getDoubleArrayTopic("ClassIDs").subscribe(new double[0]);
+  // DoubleArraySubscriber widthsSub2 =
+  //     jessie2SubTable.getDoubleArrayTopic("ResultWidths").subscribe(new double[0]);
+  // DoubleArraySubscriber heightsSub2 =
+  //     jessie2SubTable.getDoubleArrayTopic("ResultHeights").subscribe(new double[0]);
+  // // DoubleArraySubscriber angles =
+  // // jessie2SubTable.getDoubleArrayTopic("ResultsAngles").subscribe(new double[0]);
+  // // not really important for a game where the pieces are spheres ^^^
+  // DoubleArraySubscriber centerXsSub2 =
+  //     jessie2SubTable.getDoubleArrayTopic("ResultCenterXs").subscribe(new double[0]);
+  // DoubleArraySubscriber centerYsSub2 =
+  //     jessie2SubTable.getDoubleArrayTopic("ResultCenterYs").subscribe(new double[0]);
+  // //
 
   public VisionIOPhotonVision(String name, Transform3d robotToCamera) {
     camera = new PhotonCamera(name);
@@ -114,7 +110,7 @@ public class VisionIOPhotonVision implements VisionIO {
             (target.getMinAreaRectCorners().get(0).y + target.getMinAreaRectCorners().get(2).y) / 2;
         //
 
-        double distFromCamera = 0.0;
+        // double distFromCamera = 0.0;
         double fuelDiameter = VisionConstants.fuelDiameter; // works as height here
         // double avgLength = (widths[i] + heights[i]) / 2; // avg of length & width bc they
         // should be the same for spheres
@@ -126,46 +122,76 @@ public class VisionIOPhotonVision implements VisionIO {
         double[] resolution;
         Transform3d robotToCamera;
         boolean cameraIdentified = false;
+        double vertFOV;
+        double horFOV;
         if (camera.getName().equals(camera0Name)) {
           focalLength = VisionConstants.camera0FocalLength;
           sensorDiameter = VisionConstants.camera0SensorDiameter;
           robotToCamera = VisionConstants.robotToCamera0;
           resolution = VisionConstants.camera0Resolution;
+          vertFOV = VisionConstants.camer0VertFOV;
+          horFOV = VisionConstants.camer0HorFOV;
           cameraIdentified = true;
         } else if (camera.getName().equals(camera1Name)) {
           focalLength = VisionConstants.camera1FocalLength;
           sensorDiameter = VisionConstants.camera1SensorDiameter;
           robotToCamera = VisionConstants.robotToCamera1;
           resolution = VisionConstants.camera1Resolution;
+          vertFOV = VisionConstants.camer1VertFOV;
+          horFOV = VisionConstants.camer1HorFOV;
           cameraIdentified = true;
         } else if (camera.getName().equals(camera2Name)) {
           focalLength = VisionConstants.camera2FocalLength;
           sensorDiameter = VisionConstants.camera2SensorDiameter;
           resolution = camera2Resolution;
           robotToCamera = VisionConstants.robotToCamera2;
+          vertFOV = VisionConstants.camer2VertFOV;
           cameraIdentified = true;
+          horFOV = VisionConstants.camer2HorFOV;
         } else {
           focalLength = -1;
           sensorDiameter = -1;
           robotToCamera = new Transform3d();
           resolution = VisionConstants.camera0Resolution;
+          vertFOV = VisionConstants.camer0VertFOV;
+          horFOV = VisionConstants.camer0HorFOV;
         }
         double frameWidth = resolution[0]; // in pixels
         double frameHeight = resolution[1]; // in pixels
 
-        double sideOfScreen =  centerX < (frameWidth / 2) ? -1 : 1;// -1= left; 1 = right
-
-        double var = (1>2) ? 0 : 2;
+        // double sideOfScreen =  centerX < (frameWidth / 2) ? -1 : 1;// -1= left; 1 = right
 
         if (cameraIdentified && focalLength != -1) {
-          distFromCamera =
-              (focalLength * fuelDiameter * frameHeight) / (boxHeight * sensorDiameter) * VisionConstants.estimatedDistanceRatio;
-              // Math.tan(cameraAngle + objectAngle) = (objectHeight - cameraHeight) / horizontalDistance
+          // distFromCamera =
+          //     ((focalLength * fuelDiameter * frameHeight) / (boxHeight * sensorDiameter)) *
+          // estimatedDistanceRatio; //+ estimatedDistanceOffset);
+          //     // Math.tan(cameraAngle + objectAngle) = (objectHeight - cameraHeight) /
+          // horizontalDistance
+          double forwardOffset;
+          double pixelOffsetY = centerY - (frameHeight / 2);
+          double fy = frameHeight / (2 * Math.tan(vertFOV / 2));
+          double fx = frameWidth / (2 * Math.tan(horFOV / 2));
+          double pixelOffsetX = centerX - (frameWidth / 2);
+          //
+          if (pixelOffsetY > 1e-3) {
+            double deltaZ = robotToCamera.getZ() - (fuelDiameter / 2.0);
+            forwardOffset = (deltaZ * fy) / pixelOffsetY;
+          } else {
+            // Object is at or above camera height (invalid ground distance)
+            forwardOffset = Double.POSITIVE_INFINITY;
+          }
+          double yawToFuel = Math.atan(pixelOffsetX / fx);
 
-          // gets the distance between the camera and the center of the robot
-          // (treating the center as 0,0 or the new translation3d)f1
-          double toRobot = robotToCamera.getTranslation().getDistance(new Translation3d());
-          double distFromRobot = distFromCamera + toRobot;
+          double lateralOffset = forwardOffset * (pixelOffsetX / fx);
+
+          Translation2d cameraToFuelUnrotated =
+              (new Translation2d(lateralOffset, forwardOffset)
+                  .plus(robotToCamera.getTranslation().toTranslation2d()));
+          // .rotateBy(Drive.getRotation());
+          // ((focalLength * fuelDiameter * frameHeight) / (boxHeight * sensorDiameter)) *
+          // estimatedDistanceRatio; //+ estimatedDistanceOffset);
+          // Math.tan(cameraAngle + objectAngle) = (objectHeight - cameraHeight) /
+          // horizontalDistance
 
           results.add(
               new TFLiteResult(
@@ -176,9 +202,10 @@ public class VisionIOPhotonVision implements VisionIO {
                   boxHeight,
                   centerX,
                   centerY,
-                  distFromCamera,
-                  distFromRobot,
-                  sideOfScreen));
+                  cameraToFuelUnrotated.getX(),
+                  cameraToFuelUnrotated.getY() // may add relFuelY for other gamepieces not on floor
+                  // ,sideOfScreen
+                  ));
           curNum += 1;
         }
       }

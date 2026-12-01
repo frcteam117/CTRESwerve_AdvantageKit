@@ -28,4 +28,6 @@ public final class Constants {
     /** Replaying from a log file. */
     REPLAY
   }
+
+  public static final double bellypanToFloor = 0.0508; // 2 in estimate TODO: FIX
 }

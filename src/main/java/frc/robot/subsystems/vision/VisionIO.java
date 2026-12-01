@@ -52,9 +52,10 @@ public interface VisionIO {
       double boxHeight,
       double centerX,
       double centerY,
-      double distFromCamera,
-      double distFromRobot,
-      double sideOfScreen) {}
+      double cameraToFuelXUnrotated,
+      double cameraToFuelYUnrotated
+      // ,double sideOfScreen
+      ) {}
 
   public static enum PoseObservationType {
     MEGATAG_1,

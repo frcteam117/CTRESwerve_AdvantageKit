@@ -27,6 +27,7 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import frc.robot.subsystems.vision.TargetManager;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.VisionIO;
@@ -43,6 +44,7 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final Drive drive;
+  private final TargetManager targetManager;
   private final Vision vision;
   private final AlignPoses alignPoses;
   // private final RangeSubsystem range;
@@ -60,8 +62,10 @@ public class RobotContainer {
         // Real robot, instantiate hardware IO implementations
         // ModuleIOTalonFX is intended for modules with TalonFX drive, TalonFX turn, and
         // a CANcoder
+        targetManager = new TargetManager();
         drive =
             new Drive(
+                targetManager::updateTargetManagerRobotPose,
                 new GyroIOPigeon2(),
                 new ModuleIOTalonFX(TunerConstants.FrontLeft),
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
@@ -69,14 +73,15 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         vision =
             new Vision(
+                targetManager,
+                targetManager::updateTargetManagerTFLiteResults,
                 drive::addVisionMeasurement,
                 new VisionIOPhotonVision(
                     VisionConstants.camera0Name, VisionConstants.robotToCamera0),
                 new VisionIOPhotonVision(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1) // ,
-                // new VisionIOPhotonVision(
-                //     VisionConstants.camera2Name, VisionConstants.robotToCamera2)
-                );
+                    VisionConstants.camera1Name, VisionConstants.robotToCamera1),
+                new VisionIOPhotonVision(
+                    VisionConstants.camera2Name, VisionConstants.robotToCamera2));
 
         // range = null;
         // range = new RangeSubsystem(new RangeIOCanRange());
@@ -101,8 +106,10 @@ public class RobotContainer {
 
       case SIM:
         // Sim robot, instantiate physics sim IO implementations
+        targetManager = new TargetManager();
         drive =
             new Drive(
+                targetManager::updateTargetManagerRobotPose,
                 new GyroIO() {},
                 new ModuleIOSim(TunerConstants.FrontLeft),
                 new ModuleIOSim(TunerConstants.FrontRight),
@@ -110,29 +117,35 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.BackRight));
         vision =
             new Vision(
+                targetManager,
+                targetManager::updateTargetManagerTFLiteResults,
                 drive::addVisionMeasurement,
-                // new VisionIOPhotonVisionSim(
-                //    VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
                 new VisionIOPhotonVisionSim(
-                    VisionConstants.camera1Name,
-                    VisionConstants.robotToCamera1,
-                    drive::getPose) // ,
-                // new VisionIOPhotonVisionSim(
-                //     VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose)
-                );
+                    VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
+                new VisionIOPhotonVisionSim(
+                    VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose),
+                new VisionIOPhotonVisionSim(
+                    VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose));
         // range = null;
         break;
 
       default:
         // Replayed robot, disable IO implementations
+        targetManager = null;
         drive =
             new Drive(
+                targetManager::updateTargetManagerRobotPose,
                 new GyroIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
-        vision = new Vision(drive::addVisionMeasurement, new VisionIO[] {});
+        vision =
+            new Vision(
+                targetManager,
+                targetManager::updateTargetManagerTFLiteResults,
+                drive::addVisionMeasurement,
+                new VisionIO[] {});
 
         // range = null;
         // range = new RangeSubsystem(new RangeIO() {});

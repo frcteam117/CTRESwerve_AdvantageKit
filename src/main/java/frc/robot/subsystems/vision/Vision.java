@@ -17,20 +17,29 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.vision.VisionIO.TFLiteResult;
 import java.util.LinkedList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
 public class Vision extends SubsystemBase {
-  private final VisionConsumer consumer;
+  private final VisionConsumer visionConsumer;
+  private final TargetManagerConsumer targetManagerConsumer;
+  private final TargetManager targetManager;
   private final VisionIO[] io;
   private final VisionIOInputsAutoLogged[] inputs;
   private final Alert[] disconnectedAlerts;
 
   //
 
-  public Vision(VisionConsumer consumer, VisionIO... io) {
-    this.consumer = consumer;
+  public Vision(
+      TargetManager targetManager,
+      TargetManagerConsumer targetManagerConsumer,
+      VisionConsumer visionConsumer,
+      VisionIO... io) {
+    this.visionConsumer = visionConsumer;
+    this.targetManager = targetManager;
+    this.targetManagerConsumer = targetManagerConsumer;
     this.io = io;
 
     // Initialize inputs
@@ -142,6 +151,9 @@ public class Vision extends SubsystemBase {
       //   Logger.recordOutput(
       //       "Vision/Camera" + Integer.toString(cameraIndex) + "/LinearStdDev", linearStdDev);
       // }
+      targetManagerConsumer.accept(cameraIndex, inputs[cameraIndex].detectionResults);
+      // Logger.recordOutput(
+      //       "Vision/Camera" + Integer.toString(cameraIndex) + "/LinearStdDev", linearStdDev);
 
       // Log camera metadata
       // Logger.recordOutput(
@@ -163,6 +175,9 @@ public class Vision extends SubsystemBase {
       // allRobotPosesRejected.addAll(robotPosesRejected);
     }
 
+    // run the targetManager's regular update loop after the consumer gets all the updated fuels
+    targetManager.periodic();
+
     // Log summary data
     // Logger.recordOutput("Vision/Summary/TagPoses", allTagPoses.toArray(new Pose3d[0]));
     // Logger.recordOutput("Vision/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[0]));
@@ -178,5 +193,10 @@ public class Vision extends SubsystemBase {
         Pose2d visionRobotPoseMeters,
         double timestampSeconds,
         Matrix<N3, N1> visionMeasurementStdDevs);
+  }
+
+  @FunctionalInterface
+  public static interface TargetManagerConsumer {
+    public void accept(int cameraIndex, TFLiteResult[] results);
   }
 }
