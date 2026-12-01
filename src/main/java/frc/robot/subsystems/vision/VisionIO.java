@@ -7,7 +7,6 @@
 
 package frc.robot.subsystems.vision;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
@@ -27,8 +26,6 @@ public interface VisionIO {
     // public int numDetections_Jessie1 = 0;
     // public int numDetections_Jessie2 = 0;
     public int numDetections = 0;
-
-    public Pose2d[] allFieldFuelPoses = new Pose2d[0];
     // public int[] tagIds = new int[0];
   }
 

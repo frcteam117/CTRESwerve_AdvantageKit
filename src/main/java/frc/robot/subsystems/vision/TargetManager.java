@@ -126,7 +126,13 @@ public class TargetManager {
   public static List<Pose2d> getLeastAmbiguousFuelPoses() {
     // top 5 least ambiguous
     List<Pose2d> top5 = new ArrayList<>();
-    for (int i = 0; i < 5; i++) {
+    int len = 0;
+    if (posesOrderedByAmbiguity.size() < 5) {
+      len = posesOrderedByAmbiguity.size();
+    } else {
+      len = 5;
+    }
+    for (int i = 0; i < len; i++) {
       top5.add(posesOrderedByAmbiguity.get(i));
     }
 
