@@ -26,6 +26,17 @@ public class SimpleDriveToPose extends Command {
               Math.PI * 2, Math.PI * 4) // Max velocity (rad/s), max acceleration (rad/s^2)
           );
 
+  public SimpleDriveToPose(
+      Drive drive, Supplier<Pose2d> targetPoseSupplier, double transTolerance) {
+    this.drive = drive;
+    this.targetPoseSupplier = targetPoseSupplier;
+    // Continuous input wrapping prevents the robot from taking the long way around (e.g. 350 deg)
+    headingController.enableContinuousInput(-Math.PI, Math.PI);
+    translationController.setTolerance(transTolerance);
+    headingController.setTolerance(Math.toRadians(2.0)); // 2 deg tolerance
+    addRequirements(drive);
+  }
+  /** if no tolerance specified: */
   public SimpleDriveToPose(Drive drive, Supplier<Pose2d> targetPoseSupplier) {
     this.drive = drive;
     this.targetPoseSupplier = targetPoseSupplier;
@@ -38,6 +49,10 @@ public class SimpleDriveToPose extends Command {
   /** Overload for a static target pose */
   public SimpleDriveToPose(Drive drive, Pose2d targetPose) {
     this(drive, () -> targetPose);
+  }
+
+  public SimpleDriveToPose(Drive drive, Pose2d targetPose, double transTolerance) {
+    this(drive, () -> targetPose, transTolerance);
   }
 
   @Override

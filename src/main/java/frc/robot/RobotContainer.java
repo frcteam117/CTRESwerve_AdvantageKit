@@ -214,6 +214,8 @@ public class RobotContainer {
     // Switch to X pattern when X button is pressed
     controller.cross().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
+    controller.square().onTrue(DriveCommands.driveToLeastAmbiguousFuel(drive));
+
     // Reset gyro to 0° when B button is pressed
     controller
         .circle()

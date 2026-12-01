@@ -9,6 +9,7 @@ package frc.robot.subsystems.vision;
 
 import static frc.robot.subsystems.vision.VisionConstants.*;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import java.util.ArrayList;
@@ -82,6 +83,15 @@ public class VisionIOPhotonVision implements VisionIO {
 
   @Override
   public void updateInputs(VisionIOInputs inputs) {
+    // i think its fine for these to update at the start of the loop? vvv
+    var poseList = new Pose2d[TargetManager.getAllFieldFuelPoses().size()];
+    int a = 0;
+    for (Pose2d pose : TargetManager.getAllFieldFuelPoses()) {
+      poseList[a] = pose;
+      a += 1;
+    }
+    inputs.allFieldFuelPoses = poseList;
+
     inputs.connected = camera.isConnected();
 
     // Read new camera observations

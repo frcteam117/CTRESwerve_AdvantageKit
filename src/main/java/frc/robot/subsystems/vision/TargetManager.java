@@ -11,7 +11,6 @@ import edu.wpi.first.math.geometry.Translation2d;
 import frc.robot.subsystems.vision.VisionIO.TFLiteResult;
 import java.util.ArrayList;
 import java.util.List;
-import org.littletonrobotics.junction.Logger;
 
 public class TargetManager {
 
@@ -20,7 +19,13 @@ public class TargetManager {
   private List<TFLiteResult> jessie1curResults = new ArrayList<>();
   private List<TFLiteResult> jessie2curResults = new ArrayList<>();
 
-  private List<List<Double>> fieldFuelPoses = new ArrayList<>();
+  // public static List<List<Double>> fieldFuelPoses = new ArrayList<>();
+  public static List<Pose2d> fieldFuelPoses = new ArrayList<>();
+  public static List<Double> fieldFuelPosesAmbiguity = new ArrayList<>();
+
+  // vvv least to most ambiguity
+  public static List<Pose2d> posesOrderedByAmbiguity = new ArrayList<>();
+  public static List<Double> orderedAmbiguities = new ArrayList<>();
 
   public TargetManager() {}
 
@@ -39,10 +44,8 @@ public class TargetManager {
 
       Pose2d fuelPose2d = curRobotPose.plus(new Transform2d(robotToFuelRotated, new Rotation2d()));
       // empty rotation 2d for now bc fuel orientation doesn't matter bc they're spheres
-      List<Double> xylist = new ArrayList<>();
-      xylist.add(fuelPose2d.getX());
-      xylist.add(fuelPose2d.getY());
-      fieldFuelPoses.add(xylist);
+      fieldFuelPoses.add(fuelPose2d);
+      fieldFuelPosesAmbiguity.add(result.ambiguity());
     }
     for (TFLiteResult result : jessie1curResults) {
       Translation2d cameraToFuelRotated =
@@ -54,10 +57,8 @@ public class TargetManager {
 
       Pose2d fuelPose2d = curRobotPose.plus(new Transform2d(robotToFuelRotated, new Rotation2d()));
       // empty rotation 2d for now bc fuel orientation doesn't matter bc they're spheres
-      List<Double> xylist = new ArrayList<>();
-      xylist.add(fuelPose2d.getX());
-      xylist.add(fuelPose2d.getY());
-      fieldFuelPoses.add(xylist);
+      fieldFuelPoses.add(fuelPose2d);
+      fieldFuelPosesAmbiguity.add(result.ambiguity());
     }
     for (TFLiteResult result : jessie2curResults) {
       Translation2d cameraToFuelRotated =
@@ -69,21 +70,67 @@ public class TargetManager {
 
       Pose2d fuelPose2d = curRobotPose.plus(new Transform2d(robotToFuelRotated, new Rotation2d()));
       // empty rotation 2d for now bc fuel orientation doesn't matter bc they're spheres
-      List<Double> xylist = new ArrayList<>();
-      xylist.add(fuelPose2d.getX());
-      xylist.add(fuelPose2d.getY());
-      fieldFuelPoses.add(xylist);
+      fieldFuelPoses.add(fuelPose2d);
+      fieldFuelPosesAmbiguity.add(result.ambiguity());
+      //   List<Double> xylist = new ArrayList<>();
+      //   xylist.add(fuelPose2d.getX());
+      //   xylist.add(fuelPose2d.getY());
+      //   fieldFuelPoses.add(xylist);
+
+    }
+
+    // ambiguity:
+    // lists are least to most ambiguity
+    posesOrderedByAmbiguity = new ArrayList<>();
+    orderedAmbiguities = new ArrayList<>();
+    int a = 0; // tracks position in fieldFuel lists
+    for (Pose2d pose2d : fieldFuelPoses) {
+      if (orderedAmbiguities.size() > 0) {
+        int b = 0; // tracks position in orderedAmbiguity lists
+        for (double amb : orderedAmbiguities) {
+          if (fieldFuelPosesAmbiguity.get(a) < amb) {
+            //
+            orderedAmbiguities.add(b, fieldFuelPosesAmbiguity.get(a));
+            posesOrderedByAmbiguity.add(b, fieldFuelPoses.get(a));
+            //
+            break; // ends looping thru ambiguities as soon and it finds one that its less than
+            // ie. breaks loop as soon as the ambiguity is correctly placed
+          }
+          b += 1;
+        }
+
+      } else {
+        int b = 0; // tracks position in orderedAmbiguity lists
+        // adds the first automatically if list is empty
+        orderedAmbiguities.add(b, fieldFuelPosesAmbiguity.get(a));
+        posesOrderedByAmbiguity.add(b, fieldFuelPoses.get(a));
+      }
+      a += 1;
     }
 
     // this here is terrible and painful but the alternative is to put a consumer
     // or actually maybe just a getter method? idk so that vision can process these as
     // part of the regular inputs. depends how annoying this format is to read thru ig
-    var num = 0;
-    for (List<Double> xy : fieldFuelPoses) {
-      Logger.recordOutput("Vision/DetectedFuelPoses_" + num + "/x", xy.get(0));
-      Logger.recordOutput("Vision/DetectedFuelPoses_" + num + "/y", xy.get(1));
-      num += 1;
+    // var num = 0;
+    // for (List<Double> xy : fieldFuelPoses) {
+    //   Logger.recordOutput("Vision/DetectedFuelPoses_" + num + "/x", xy.get(0));
+    //   Logger.recordOutput("Vision/DetectedFuelPoses_" + num + "/y", xy.get(1));
+    //   num += 1;
+    // }
+  }
+
+  public static List<Pose2d> getAllFieldFuelPoses() {
+    return fieldFuelPoses;
+  }
+
+  public static List<Pose2d> getLeastAmbiguousFuelPoses() {
+    // top 5 least ambiguous
+    List<Pose2d> top5 = new ArrayList<>();
+    for (int i = 0; i < 5; i++) {
+      top5.add(posesOrderedByAmbiguity.get(i));
     }
+
+    return top5;
   }
 
   public void updateTargetManagerRobotPose(Pose2d robotPose) {
