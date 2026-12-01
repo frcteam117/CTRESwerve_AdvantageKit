@@ -15,9 +15,11 @@ public interface VisionIO {
   @AutoLog
   public static class VisionIOInputs {
     public boolean connected = false;
-    // public TargetObservation latestTargetObservation =
-    //     new TargetObservation(Rotation2d.kZero, Rotation2d.kZero);
-    // public PoseObservation[] poseObservations = new PoseObservation[0];
+
+    public TargetObservation latestTargetObservation =
+        new TargetObservation(new Rotation2d(), new Rotation2d());
+    public PoseObservation[] poseObservations = new PoseObservation[0];
+    public int[] tagIds = new int[0];
     // public TFLiteResult[] detectionResults_Jessie0 = new TFLiteResult[0]; // jessie 0 is dead rn
     // rip
     // public TFLiteResult[] detectionResults_Jessie1 = new TFLiteResult[0];
