@@ -143,6 +143,11 @@ public class Vision extends SubsystemBase {
           linearStdDev *= cameraStdDevFactors[cameraIndex];
           angularStdDev *= cameraStdDevFactors[cameraIndex];
         }
+        visionConsumer.accept(
+            observation.pose().toPose2d(),
+            observation.timestamp(),
+            VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
+
         //
         // object detection (fuel) inputs:
 
@@ -151,14 +156,12 @@ public class Vision extends SubsystemBase {
         Logger.recordOutput(
             "Vision/Camera" + Integer.toString(cameraIndex) + "/LinearStdDev", linearStdDev);
 
-        visionConsumer.accept(
-            observation.pose().toPose2d(),
-            observation.timestamp(),
-            VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
-
         Logger.recordOutput(
             "Vision/Camera" + Integer.toString(cameraIndex) + "/LinearStdDev", linearStdDev);
       }
+      //
+
+      
       targetManagerConsumer.accept(cameraIndex, inputs[cameraIndex].detectionResults);
 
       // Log camera metadata
@@ -184,19 +187,19 @@ public class Vision extends SubsystemBase {
     // run the targetManager's regular update loop after the consumer gets all the updated fuels
     targetManager.periodic();
     var allPoses = new Pose2d[TargetManager.getAllFieldFuelPoses().size()];
-    var leastAmbigousPoses = new Pose2d[TargetManager.getLeastAmbiguousFuelPoses().size()];
+    // var leastAmbigousPoses = new Pose2d[TargetManager.getLeastAmbiguousFuelPoses().size()];
     int a = 0;
     for (Pose2d pose : TargetManager.getAllFieldFuelPoses()) {
       allPoses[a] = pose;
       a += 1;
     }
-    a = 0;
-    for (Pose2d pose : TargetManager.getLeastAmbiguousFuelPoses()) {
-      leastAmbigousPoses[a] = pose;
-      a += 1;
-    }
+    // a = 0;
+    // for (Pose2d pose : TargetManager.getLeastAmbiguousFuelPoses()) {
+    //   leastAmbigousPoses[a] = pose;
+    //   a += 1;
+    // }
     Logger.recordOutput("Vision/allFieldFuelPoses", allPoses);
-    Logger.recordOutput("Vision/leastAmbigousPoses", leastAmbigousPoses);
+    // Logger.recordOutput("Vision/leastAmbigousPoses", leastAmbigousPoses);
 
     // Log summary data
     Logger.recordOutput("Vision/Summary/TagPoses", allTagPoses.toArray(new Pose3d[0]));

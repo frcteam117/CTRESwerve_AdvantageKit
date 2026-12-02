@@ -26,7 +26,6 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.drive.Drive;
-import frc.robot.subsystems.vision.TargetManager;
 import frc.robot.util.TunableDouble;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -356,7 +355,7 @@ public class DriveCommands {
     new SimpleDriveToPose(drive, fuelPoseSupplier, fuelDiameter);
   }
 
-  public static Command driveToLeastAmbiguousFuel(Drive drive) {
-    return driveAndAlignToFuel(drive, () -> TargetManager.getLeastAmbiguousFuelPoses().get(0));
-  }
+  // public static Command driveToLeastAmbiguousFuel(Drive drive) {
+  //   return driveAndAlignToFuel(drive, () -> TargetManager.getLeastAmbiguousFuelPoses().get(0));
+  // }
 }

@@ -91,206 +91,195 @@ public class VisionIOPhotonVision implements VisionIO {
     List<PoseObservation> poseObservations = new LinkedList<>();
     // for object detection:
     List<TFLiteResult> results = new ArrayList<>();
-    int curNum = 0;
     for (PhotonPipelineResult result : camera.getAllUnreadResults()) {
-      if (result.multitagResult.isPresent()) {
-        // Add pose observation
-        if (result.multitagResult.isPresent()) { // Multitag result
-          var multitagResult = result.multitagResult.get();
+      // Add pose observation
+      if (result.multitagResult.isPresent()) { // Multitag result
+        var multitagResult = result.multitagResult.get();
 
-          // Calculate robot pose
-          Transform3d fieldToCamera = multitagResult.estimatedPose.best;
+        // Calculate robot pose
+        Transform3d fieldToCamera = multitagResult.estimatedPose.best;
+        Transform3d fieldToRobot = fieldToCamera.plus(robotToCamera.inverse());
+        Pose3d robotPose = new Pose3d(fieldToRobot.getTranslation(), fieldToRobot.getRotation());
+
+        // Calculate average tag distance
+        double totalTagDistance = 0.0;
+        for (var target : result.targets) {
+          totalTagDistance += target.bestCameraToTarget.getTranslation().getNorm();
+        }
+
+        // Add tag IDs
+        tagIds.addAll(multitagResult.fiducialIDsUsed);
+
+        // Add observation
+        poseObservations.add(
+            new PoseObservation(
+                result.getTimestampSeconds(), // Timestamp
+                robotPose, // 3D pose estimate
+                multitagResult.estimatedPose.ambiguity, // Ambiguity
+                multitagResult.fiducialIDsUsed.size(), // Tag count
+                totalTagDistance / result.targets.size(), // Average tag distance
+                PoseObservationType.PHOTONVISION)); // Observation type
+
+      } else if (!result.targets.isEmpty()) { // Single tag result
+        var target = result.targets.get(0);
+
+        // Calculate robot pose
+        var tagPose = aprilTagLayout.getTagPose(target.fiducialId);
+        if (tagPose.isPresent()) {
+          Transform3d fieldToTarget =
+              new Transform3d(tagPose.get().getTranslation(), tagPose.get().getRotation());
+          Transform3d cameraToTarget = target.bestCameraToTarget;
+          Transform3d fieldToCamera = fieldToTarget.plus(cameraToTarget.inverse());
           Transform3d fieldToRobot = fieldToCamera.plus(robotToCamera.inverse());
           Pose3d robotPose = new Pose3d(fieldToRobot.getTranslation(), fieldToRobot.getRotation());
 
-          // Calculate average tag distance
-          double totalTagDistance = 0.0;
-          for (var target : result.targets) {
-            totalTagDistance += target.bestCameraToTarget.getTranslation().getNorm();
-          }
-
-          // Add tag IDs
-          tagIds.addAll(multitagResult.fiducialIDsUsed);
+          // Add tag ID
+          tagIds.add((short) target.fiducialId);
 
           // Add observation
           poseObservations.add(
               new PoseObservation(
                   result.getTimestampSeconds(), // Timestamp
                   robotPose, // 3D pose estimate
-                  multitagResult.estimatedPose.ambiguity, // Ambiguity
-                  multitagResult.fiducialIDsUsed.size(), // Tag count
-                  totalTagDistance / result.targets.size(), // Average tag distance
+                  target.poseAmbiguity, // Ambiguity
+                  1, // Tag count
+                  cameraToTarget.getTranslation().getNorm(), // Average tag distance
                   PoseObservationType.PHOTONVISION)); // Observation type
-
-        } else if (!result.targets.isEmpty()) { // Single tag result
-          var target = result.targets.get(0);
-
-          // Calculate robot pose
-          var tagPose = aprilTagLayout.getTagPose(target.fiducialId);
-          if (tagPose.isPresent()) {
-            Transform3d fieldToTarget =
-                new Transform3d(tagPose.get().getTranslation(), tagPose.get().getRotation());
-            Transform3d cameraToTarget = target.bestCameraToTarget;
-            Transform3d fieldToCamera = fieldToTarget.plus(cameraToTarget.inverse());
-            Transform3d fieldToRobot = fieldToCamera.plus(robotToCamera.inverse());
-            Pose3d robotPose =
-                new Pose3d(fieldToRobot.getTranslation(), fieldToRobot.getRotation());
-
-            // Add tag ID
-            tagIds.add((short) target.fiducialId);
-
-            // Add observation
-            poseObservations.add(
-                new PoseObservation(
-                    result.getTimestampSeconds(), // Timestamp
-                    robotPose, // 3D pose estimate
-                    target.poseAmbiguity, // Ambiguity
-                    1, // Tag count
-                    cameraToTarget.getTranslation().getNorm(), // Average tag distance
-                    PoseObservationType.PHOTONVISION)); // Observation type
-          }
         }
-      } else {
-        List<PhotonTrackedTarget> targetList = result.getTargets();
-        // inputs.latestTargetObservation =
-        //     new TargetObservation(
-        //         Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
-        //         Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
-        for (PhotonTrackedTarget target : targetList) {
-          // TODO: should this be changed to define everything once to save memory?
-          double boxWidth =
-              Math.abs(
-                  target.getMinAreaRectCorners().get(0).x
-                      - target.getMinAreaRectCorners().get(1).x);
-          double boxHeight =
-              Math.abs(
-                  target.getMinAreaRectCorners().get(0).y
-                      - target.getMinAreaRectCorners().get(2).y);
-          double centerX =
-              (target.getMinAreaRectCorners().get(0).x + target.getMinAreaRectCorners().get(1).x)
-                  / 2;
-          double centerY =
-              (target.getMinAreaRectCorners().get(0).y + target.getMinAreaRectCorners().get(2).y)
-                  / 2;
+      }
+      List<PhotonTrackedTarget> targetList = result.getTargets();
+      // inputs.latestTargetObservation =
+      //     new TargetObservation(
+      //         Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
+      //         Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
+      for (PhotonTrackedTarget target : targetList) {
+        // TODO: should this be changed to define everything once to save memory?
+        double boxWidth =
+            Math.abs(
+                target.getMinAreaRectCorners().get(0).x - target.getMinAreaRectCorners().get(1).x);
+        double boxHeight =
+            Math.abs(
+                target.getMinAreaRectCorners().get(0).y - target.getMinAreaRectCorners().get(2).y);
+        double centerX =
+            (target.getMinAreaRectCorners().get(0).x + target.getMinAreaRectCorners().get(1).x) / 2;
+        double centerY =
+            (target.getMinAreaRectCorners().get(0).y + target.getMinAreaRectCorners().get(2).y) / 2;
+        //
+
+        // double distFromCamera = 0.0;
+        double fuelDiameter = VisionConstants.fuelDiameter; // works as height here
+        // double avgLength = (widths[i] + heights[i]) / 2; // avg of length & width bc they
+        // should be the same for spheres
+        // dont know if correcting for that is good here, may implement l8r
+        // assuming no camera warping, fingers crossed
+        // distance formula: (using heights of everything, width could also be used)
+        double focalLength;
+        double sensorDiameter;
+        double[] resolution;
+        Transform3d robotToCamera;
+        boolean cameraIdentified = false;
+        double vertFOV;
+        double horFOV;
+        if (camera.getName().equals(camera0Name)) {
+          focalLength = VisionConstants.camera0FocalLength;
+          sensorDiameter = VisionConstants.camera0SensorDiameter;
+          robotToCamera = VisionConstants.robotToCamera0;
+          resolution = VisionConstants.camera0Resolution;
+          vertFOV = VisionConstants.camer0VertFOV;
+          horFOV = VisionConstants.camer0HorFOV;
+          cameraIdentified = true;
+        } else if (camera.getName().equals(camera1Name)) {
+          focalLength = VisionConstants.camera1FocalLength;
+          sensorDiameter = VisionConstants.camera1SensorDiameter;
+          robotToCamera = VisionConstants.robotToCamera1;
+          resolution = VisionConstants.camera1Resolution;
+          vertFOV = VisionConstants.camer1VertFOV;
+          horFOV = VisionConstants.camer1HorFOV;
+          cameraIdentified = true;
+        } else if (camera.getName().equals(camera2Name)) {
+          focalLength = VisionConstants.camera2FocalLength;
+          sensorDiameter = VisionConstants.camera2SensorDiameter;
+          resolution = camera2Resolution;
+          robotToCamera = VisionConstants.robotToCamera2;
+          vertFOV = VisionConstants.camer2VertFOV;
+          cameraIdentified = true;
+          horFOV = VisionConstants.camer2HorFOV;
+        } else {
+          focalLength = -1;
+          sensorDiameter = -1;
+          robotToCamera = new Transform3d();
+          resolution = VisionConstants.camera0Resolution;
+          vertFOV = VisionConstants.camer0VertFOV;
+          horFOV = VisionConstants.camer0HorFOV;
+        }
+        double frameWidth = resolution[0]; // in pixels
+        double frameHeight = resolution[1]; // in pixels
+
+        // double sideOfScreen =  centerX < (frameWidth / 2) ? -1 : 1;// -1= left; 1 = right
+
+        if (cameraIdentified && focalLength != -1) {
+          // distFromCamera =
+          //     ((focalLength * fuelDiameter * frameHeight) / (boxHeight * sensorDiameter)) *
+          // estimatedDistanceRatio; //+ estimatedDistanceOffset);
+          //     // Math.tan(cameraAngle + objectAngle) = (objectHeight - cameraHeight) /
+          // horizontalDistance
+          double forwardOffset;
+          double pixelOffsetY = centerY - (frameHeight / 2);
+          double fy = frameHeight / (2 * Math.tan(vertFOV / 2));
+          double fx = frameWidth / (2 * Math.tan(horFOV / 2));
+          double pixelOffsetX = centerX - (frameWidth / 2);
           //
-
-          // double distFromCamera = 0.0;
-          double fuelDiameter = VisionConstants.fuelDiameter; // works as height here
-          // double avgLength = (widths[i] + heights[i]) / 2; // avg of length & width bc they
-          // should be the same for spheres
-          // dont know if correcting for that is good here, may implement l8r
-          // assuming no camera warping, fingers crossed
-          // distance formula: (using heights of everything, width could also be used)
-          double focalLength;
-          double sensorDiameter;
-          double[] resolution;
-          Transform3d robotToCamera;
-          boolean cameraIdentified = false;
-          double vertFOV;
-          double horFOV;
-          if (camera.getName().equals(camera0Name)) {
-            focalLength = VisionConstants.camera0FocalLength;
-            sensorDiameter = VisionConstants.camera0SensorDiameter;
-            robotToCamera = VisionConstants.robotToCamera0;
-            resolution = VisionConstants.camera0Resolution;
-            vertFOV = VisionConstants.camer0VertFOV;
-            horFOV = VisionConstants.camer0HorFOV;
-            cameraIdentified = true;
-          } else if (camera.getName().equals(camera1Name)) {
-            focalLength = VisionConstants.camera1FocalLength;
-            sensorDiameter = VisionConstants.camera1SensorDiameter;
-            robotToCamera = VisionConstants.robotToCamera1;
-            resolution = VisionConstants.camera1Resolution;
-            vertFOV = VisionConstants.camer1VertFOV;
-            horFOV = VisionConstants.camer1HorFOV;
-            cameraIdentified = true;
-          } else if (camera.getName().equals(camera2Name)) {
-            focalLength = VisionConstants.camera2FocalLength;
-            sensorDiameter = VisionConstants.camera2SensorDiameter;
-            resolution = camera2Resolution;
-            robotToCamera = VisionConstants.robotToCamera2;
-            vertFOV = VisionConstants.camer2VertFOV;
-            cameraIdentified = true;
-            horFOV = VisionConstants.camer2HorFOV;
+          if (pixelOffsetY > 1e-3) {
+            double deltaZ = robotToCamera.getZ() - (fuelDiameter / 2.0);
+            forwardOffset = (deltaZ * fy) / pixelOffsetY;
           } else {
-            focalLength = -1;
-            sensorDiameter = -1;
-            robotToCamera = new Transform3d();
-            resolution = VisionConstants.camera0Resolution;
-            vertFOV = VisionConstants.camer0VertFOV;
-            horFOV = VisionConstants.camer0HorFOV;
+            // Object is at or above camera height (invalid ground distance)
+            forwardOffset = Double.POSITIVE_INFINITY;
           }
-          double frameWidth = resolution[0]; // in pixels
-          double frameHeight = resolution[1]; // in pixels
+          double yawToFuel = Math.atan(pixelOffsetX / fx);
 
-          // double sideOfScreen =  centerX < (frameWidth / 2) ? -1 : 1;// -1= left; 1 = right
+          double lateralOffset = forwardOffset * (pixelOffsetX / fx);
 
-          if (cameraIdentified && focalLength != -1) {
-            // distFromCamera =
-            //     ((focalLength * fuelDiameter * frameHeight) / (boxHeight * sensorDiameter)) *
-            // estimatedDistanceRatio; //+ estimatedDistanceOffset);
-            //     // Math.tan(cameraAngle + objectAngle) = (objectHeight - cameraHeight) /
-            // horizontalDistance
-            double forwardOffset;
-            double pixelOffsetY = centerY - (frameHeight / 2);
-            double fy = frameHeight / (2 * Math.tan(vertFOV / 2));
-            double fx = frameWidth / (2 * Math.tan(horFOV / 2));
-            double pixelOffsetX = centerX - (frameWidth / 2);
-            //
-            if (pixelOffsetY > 1e-3) {
-              double deltaZ = robotToCamera.getZ() - (fuelDiameter / 2.0);
-              forwardOffset = (deltaZ * fy) / pixelOffsetY;
-            } else {
-              // Object is at or above camera height (invalid ground distance)
-              forwardOffset = Double.POSITIVE_INFINITY;
-            }
-            double yawToFuel = Math.atan(pixelOffsetX / fx);
+          Translation2d cameraToFuelUnrotated =
+              (new Translation2d(lateralOffset, forwardOffset)
+                  .plus(robotToCamera.getTranslation().toTranslation2d()));
+          // .rotateBy(Drive.getRotation());
+          // ((focalLength * fuelDiameter * frameHeight) / (boxHeight * sensorDiameter)) *
+          // estimatedDistanceRatio; //+ estimatedDistanceOffset);
+          // Math.tan(cameraAngle + objectAngle) = (objectHeight - cameraHeight) /
+          // horizontalDistance
 
-            double lateralOffset = forwardOffset * (pixelOffsetX / fx);
-
-            Translation2d cameraToFuelUnrotated =
-                (new Translation2d(lateralOffset, forwardOffset)
-                    .plus(robotToCamera.getTranslation().toTranslation2d()));
-            // .rotateBy(Drive.getRotation());
-            // ((focalLength * fuelDiameter * frameHeight) / (boxHeight * sensorDiameter)) *
-            // estimatedDistanceRatio; //+ estimatedDistanceOffset);
-            // Math.tan(cameraAngle + objectAngle) = (objectHeight - cameraHeight) /
-            // horizontalDistance
-
-            results.add(
-                new TFLiteResult(
-                    target.getDetectedObjectConfidence(),
-                    target.getDetectedObjectClassID(),
-                    target.getPoseAmbiguity(),
-                    boxWidth,
-                    boxHeight,
-                    centerX,
-                    centerY,
-                    cameraToFuelUnrotated.getX(),
-                    cameraToFuelUnrotated
-                        .getY() // may add relFuelY for other gamepieces not on floor
-                    // ,sideOfScreen
-                    ));
-            curNum += 1;
-          }
+          results.add(
+              new TFLiteResult(
+                  target.getDetectedObjectConfidence(),
+                  target.getDetectedObjectClassID(),
+                  target.getPoseAmbiguity(),
+                  boxWidth,
+                  boxHeight,
+                  centerX,
+                  centerY,
+                  cameraToFuelUnrotated.getX(),
+                  cameraToFuelUnrotated.getY() // may add relFuelY for other gamepieces not on floor
+                  // ,sideOfScreen
+                  ));
         }
       }
 
       // Save pose observations to inputs object
-      // inputs.poseObservations = new PoseObservation[poseObservations.size()];
-      // for (int i = 0; i < poseObservations.size(); i++) {
-      //   inputs.poseObservations[i] = poseObservations.get(i);
-      // }
+      inputs.poseObservations = new PoseObservation[poseObservations.size()];
+      for (int i = 0; i < poseObservations.size(); i++) {
+        inputs.poseObservations[i] = poseObservations.get(i);
+      }
       inputs.detectionResults = new TFLiteResult[results.size()];
       for (int i = 0; i < results.size(); i++) {
         inputs.detectionResults[i] = results.get(i);
       }
-      // // Save tag IDs to inputs objects
-      // inputs.tagIds = new int[tagIds.size()];
-      // int i = 0;
-      // for (int id : tagIds) {
-      //   inputs.tagIds[i++] = id;
-      // }
+      // Save tag IDs to inputs objects
+      inputs.tagIds = new int[tagIds.size()];
+      int i = 0;
+      for (int id : tagIds) {
+        inputs.tagIds[i++] = id;
+      }
     }
   }
 }
