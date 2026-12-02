@@ -161,7 +161,6 @@ public class Vision extends SubsystemBase {
       }
       //
 
-      
       targetManagerConsumer.accept(cameraIndex, inputs[cameraIndex].detectionResults);
 
       // Log camera metadata
@@ -186,19 +185,8 @@ public class Vision extends SubsystemBase {
 
     // run the targetManager's regular update loop after the consumer gets all the updated fuels
     targetManager.periodic();
-    var allPoses = new Pose2d[TargetManager.getAllFieldFuelPoses().size()];
-    // var leastAmbigousPoses = new Pose2d[TargetManager.getLeastAmbiguousFuelPoses().size()];
-    int a = 0;
-    for (Pose2d pose : TargetManager.getAllFieldFuelPoses()) {
-      allPoses[a] = pose;
-      a += 1;
-    }
-    // a = 0;
-    // for (Pose2d pose : TargetManager.getLeastAmbiguousFuelPoses()) {
-    //   leastAmbigousPoses[a] = pose;
-    //   a += 1;
-    // }
-    Logger.recordOutput("Vision/allFieldFuelPoses", allPoses);
+    Logger.recordOutput("Vision/allFieldFuelPoses", 
+          TargetManager.getAllFieldFuelPoses().toArray(new Pose2d[0]));
     // Logger.recordOutput("Vision/leastAmbigousPoses", leastAmbigousPoses);
 
     // Log summary data
