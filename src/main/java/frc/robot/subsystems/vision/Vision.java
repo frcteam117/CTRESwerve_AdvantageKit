@@ -20,14 +20,12 @@ import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.vision.VisionIO.PoseObservationType;
-import frc.robot.subsystems.vision.VisionIO.TFLiteResult;
 import java.util.LinkedList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
 public class Vision extends SubsystemBase {
   private final VisionConsumer visionConsumer;
-  private final TargetManagerConsumer targetManagerConsumer;
   private final TargetManager targetManager;
   private final VisionIO[] io;
   private final VisionIOInputsAutoLogged[] inputs;
@@ -35,14 +33,9 @@ public class Vision extends SubsystemBase {
 
   //
 
-  public Vision(
-      TargetManager targetManager,
-      TargetManagerConsumer targetManagerConsumer,
-      VisionConsumer visionConsumer,
-      VisionIO... io) {
+  public Vision(TargetManager targetManager, VisionConsumer visionConsumer, VisionIO... io) {
     this.visionConsumer = visionConsumer;
     this.targetManager = targetManager;
-    this.targetManagerConsumer = targetManagerConsumer;
     this.io = io;
 
     // Initialize inputs
@@ -72,7 +65,7 @@ public class Vision extends SubsystemBase {
   @Override
   public void periodic() {
     for (int i = 0; i < io.length; i++) {
-      io[i].updateInputs(inputs[i]);
+      io[i].updateInputs(inputs[i], i);
       Logger.processInputs("Vision/Camera" + Integer.toString(i), inputs[i]);
     }
 
@@ -82,6 +75,8 @@ public class Vision extends SubsystemBase {
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
     List<Pose3d> allRobotPosesRejected = new LinkedList<>();
 
+    // clear targetManager poseList before updating all its values
+    targetManager.clearPoseList();
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < io.length; cameraIndex++) {
       // Update disconnected alert
@@ -100,6 +95,8 @@ public class Vision extends SubsystemBase {
           tagPoses.add(tagPose.get());
         }
       }
+      // === update targetManager with each of the camera's results
+      targetManager.updateWithResults(inputs[cameraIndex].detectionResults, cameraIndex);
 
       // Loop over pose observations
       for (var observation : inputs[cameraIndex].poseObservations) {
@@ -124,13 +121,11 @@ public class Vision extends SubsystemBase {
         } else {
           robotPosesAccepted.add(observation.pose());
         }
-
         // Skip if rejected
         if (rejectPose) {
           continue;
         }
-
-        //   // Calculate standard deviations
+        // Calculate standard deviations
         double stdDevFactor =
             Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
         double linearStdDev = linearStdDevBaseline * stdDevFactor;
@@ -148,20 +143,12 @@ public class Vision extends SubsystemBase {
             observation.timestamp(),
             VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
 
-        //
-        // object detection (fuel) inputs:
-
-        //   // Send vision observation
-
         Logger.recordOutput(
             "Vision/Camera" + Integer.toString(cameraIndex) + "/LinearStdDev", linearStdDev);
 
         Logger.recordOutput(
             "Vision/Camera" + Integer.toString(cameraIndex) + "/LinearStdDev", linearStdDev);
       }
-      //
-
-      targetManagerConsumer.accept(cameraIndex, inputs[cameraIndex].detectionResults);
 
       // Log camera metadata
       Logger.recordOutput(
@@ -183,13 +170,11 @@ public class Vision extends SubsystemBase {
       allRobotPosesRejected.addAll(robotPosesRejected);
     }
 
-    // run the targetManager's regular update loop after the consumer gets all the updated fuels
-    targetManager.periodic();
-    Logger.recordOutput("Vision/allFieldFuelPoses", 
-          TargetManager.getAllFieldFuelPoses().toArray(new Pose2d[0]));
-    // Logger.recordOutput("Vision/leastAmbigousPoses", leastAmbigousPoses);
-
     // Log summary data
+    Logger.recordOutput(
+        "Vision/NonAmbiguousFuelPoses",
+        TargetManager.getNonAmbiguousFuelPoses().toArray(new Pose2d[0]));
+
     Logger.recordOutput("Vision/Summary/TagPoses", allTagPoses.toArray(new Pose3d[0]));
     Logger.recordOutput("Vision/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[0]));
     Logger.recordOutput(
@@ -204,10 +189,5 @@ public class Vision extends SubsystemBase {
         Pose2d visionRobotPoseMeters,
         double timestampSeconds,
         Matrix<N3, N1> visionMeasurementStdDevs);
-  }
-
-  @FunctionalInterface
-  public static interface TargetManagerConsumer {
-    public void accept(int cameraIndex, TFLiteResult[] results);
   }
 }

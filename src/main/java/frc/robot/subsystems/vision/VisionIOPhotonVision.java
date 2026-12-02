@@ -10,6 +10,7 @@ package frc.robot.subsystems.vision;
 import static frc.robot.subsystems.vision.VisionConstants.*;
 
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import java.util.ArrayList;
@@ -39,12 +40,12 @@ public class VisionIOPhotonVision implements VisionIO {
   }
 
   @Override
-  public void updateInputs(VisionIOInputs inputs) {
-    // i think its fine for these to update at the start of the loop? vvv
+  public void updateInputs(VisionIOInputs inputs, int cameraIndex) {
     inputs.connected = camera.isConnected();
 
     // Read new camera observations
     Set<Short> tagIds = new HashSet<>();
+    int numDetections = 0;
     List<PoseObservation> poseObservations = new LinkedList<>();
     // for object detection:
     List<TFLiteResult> results = new ArrayList<>();
@@ -102,84 +103,32 @@ public class VisionIOPhotonVision implements VisionIO {
                   1, // Tag count
                   cameraToTarget.getTranslation().getNorm(), // Average tag distance
                   PoseObservationType.PHOTONVISION)); // Observation type
+          inputs.latestTargetObservation =
+              new TargetObservation(
+                  Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
+                  Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
         }
-      }
-      List<PhotonTrackedTarget> targetList = result.getTargets();
-      // inputs.latestTargetObservation =
-      //     new TargetObservation(
-      //         Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
-      //         Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
-      for (PhotonTrackedTarget target : targetList) {
-        // TODO: should this be changed to define everything once to save memory?
-        double boxWidth =
-            Math.abs(
-                target.getMinAreaRectCorners().get(0).x - target.getMinAreaRectCorners().get(1).x);
-        double boxHeight =
-            Math.abs(
-                target.getMinAreaRectCorners().get(0).y - target.getMinAreaRectCorners().get(2).y);
-        double centerX =
-            (target.getMinAreaRectCorners().get(0).x + target.getMinAreaRectCorners().get(1).x) / 2;
-        double centerY =
-            (target.getMinAreaRectCorners().get(0).y + target.getMinAreaRectCorners().get(2).y) / 2;
-        //
-
-        // double distFromCamera = 0.0;
-        double fuelDiameter = VisionConstants.fuelDiameter; // works as height here
-        // double avgLength = (widths[i] + heights[i]) / 2; // avg of length & width bc they
-        // should be the same for spheres
-        // dont know if correcting for that is good here, may implement l8r
-        // assuming no camera warping, fingers crossed
-        // distance formula: (using heights of everything, width could also be used)
-        double focalLength;
-        double sensorDiameter;
-        double[] resolution;
-        Transform3d robotToCamera;
-        boolean cameraIdentified = false;
-        double vertFOV;
-        double horFOV;
-        if (camera.getName().equals(camera0Name)) {
-          focalLength = VisionConstants.camera0FocalLength;
-          sensorDiameter = VisionConstants.camera0SensorDiameter;
-          robotToCamera = VisionConstants.robotToCamera0;
-          resolution = VisionConstants.camera0Resolution;
-          vertFOV = VisionConstants.camer0VertFOV;
-          horFOV = VisionConstants.camer0HorFOV;
-          cameraIdentified = true;
-        } else if (camera.getName().equals(camera1Name)) {
-          focalLength = VisionConstants.camera1FocalLength;
-          sensorDiameter = VisionConstants.camera1SensorDiameter;
-          robotToCamera = VisionConstants.robotToCamera1;
-          resolution = VisionConstants.camera1Resolution;
-          vertFOV = VisionConstants.camer1VertFOV;
-          horFOV = VisionConstants.camer1HorFOV;
-          cameraIdentified = true;
-        } else if (camera.getName().equals(camera2Name)) {
-          focalLength = VisionConstants.camera2FocalLength;
-          sensorDiameter = VisionConstants.camera2SensorDiameter;
-          resolution = camera2Resolution;
-          robotToCamera = VisionConstants.robotToCamera2;
-          vertFOV = VisionConstants.camer2VertFOV;
-          cameraIdentified = true;
-          horFOV = VisionConstants.camer2HorFOV;
-        } else {
-          focalLength = -1;
-          sensorDiameter = -1;
-          robotToCamera = new Transform3d();
-          resolution = VisionConstants.camera0Resolution;
-          vertFOV = VisionConstants.camer0VertFOV;
-          horFOV = VisionConstants.camer0HorFOV;
-        }
-        double frameWidth = resolution[0]; // in pixels
-        double frameHeight = resolution[1]; // in pixels
-
-        // double sideOfScreen =  centerX < (frameWidth / 2) ? -1 : 1;// -1= left; 1 = right
-
-        if (cameraIdentified && focalLength != -1) {
-          // distFromCamera =
-          //     ((focalLength * fuelDiameter * frameHeight) / (boxHeight * sensorDiameter)) *
-          // estimatedDistanceRatio; //+ estimatedDistanceOffset);
-          //     // Math.tan(cameraAngle + objectAngle) = (objectHeight - cameraHeight) /
-          // horizontalDistance
+      } else {
+        List<PhotonTrackedTarget> targetList = result.getTargets();
+        for (PhotonTrackedTarget target : targetList) {
+          numDetections += 1;
+          var rectCorners = target.getMinAreaRectCorners();
+          double boxWidth =
+              Math.abs(target.getMinAreaRectCorners().get(0).x - rectCorners.get(1).x);
+          double boxHeight =
+              Math.abs(target.getMinAreaRectCorners().get(0).y - rectCorners.get(2).y);
+          double centerX = (target.getMinAreaRectCorners().get(0).x + rectCorners.get(1).x) / 2;
+          double centerY = (target.getMinAreaRectCorners().get(0).y + rectCorners.get(2).y) / 2;
+          // ===
+          double fuelDiameter = VisionConstants.fuelDiameter;
+          // double focalLength = VisionConstants.cameraFocalLengths[cameraIndex];
+          double[] resolution = VisionConstants.cameraResolutions[cameraIndex];
+          Transform3d robotToCamera = VisionConstants.robotToCameras[cameraIndex];
+          double vertFOV = VisionConstants.camerVertFOVs[cameraIndex];
+          double horFOV = VisionConstants.cameraHorFOVs[cameraIndex];
+          //
+          double frameWidth = resolution[0]; // in pixels
+          double frameHeight = resolution[1]; // in pixels
           double forwardOffset;
           double pixelOffsetY = centerY - (frameHeight / 2);
           double fy = frameHeight / (2 * Math.tan(vertFOV / 2));
@@ -193,18 +142,12 @@ public class VisionIOPhotonVision implements VisionIO {
             // Object is at or above camera height (invalid ground distance)
             forwardOffset = Double.POSITIVE_INFINITY;
           }
-          double yawToFuel = Math.atan(pixelOffsetX / fx);
-
+          // double yawToFuel = Math.atan(pixelOffsetX / fx);
           double lateralOffset = forwardOffset * (pixelOffsetX / fx);
 
           Translation2d cameraToFuelUnrotated =
               (new Translation2d(lateralOffset, forwardOffset)
                   .plus(robotToCamera.getTranslation().toTranslation2d()));
-          // .rotateBy(Drive.getRotation());
-          // ((focalLength * fuelDiameter * frameHeight) / (boxHeight * sensorDiameter)) *
-          // estimatedDistanceRatio; //+ estimatedDistanceOffset);
-          // Math.tan(cameraAngle + objectAngle) = (objectHeight - cameraHeight) /
-          // horizontalDistance
 
           results.add(
               new TFLiteResult(
@@ -216,8 +159,8 @@ public class VisionIOPhotonVision implements VisionIO {
                   centerX,
                   centerY,
                   cameraToFuelUnrotated.getX(),
-                  cameraToFuelUnrotated.getY() // may add relFuelY for other gamepieces not on floor
-                  // ,sideOfScreen
+                  cameraToFuelUnrotated.getY()
+                  // may add Z for other gamepieces not on floor
                   ));
         }
       }
@@ -231,12 +174,13 @@ public class VisionIOPhotonVision implements VisionIO {
       for (int i = 0; i < results.size(); i++) {
         inputs.detectionResults[i] = results.get(i);
       }
-      // Save tag IDs to inputs objects
+      // Save tag IDs to inputs objects, save number of detections in total
       inputs.tagIds = new int[tagIds.size()];
       int i = 0;
       for (int id : tagIds) {
         inputs.tagIds[i++] = id;
       }
+      inputs.numDetections = numDetections;
     }
   }
 }

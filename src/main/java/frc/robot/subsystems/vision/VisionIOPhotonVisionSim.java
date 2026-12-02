@@ -47,8 +47,8 @@ public class VisionIOPhotonVisionSim extends VisionIOPhotonVision {
   }
 
   @Override
-  public void updateInputs(VisionIOInputs inputs) {
+  public void updateInputs(VisionIOInputs inputs, int cameraIndex) {
     visionSim.update(poseSupplier.get());
-    super.updateInputs(inputs);
+    super.updateInputs(inputs, 0); // what? how does this update itself???
   }
 }

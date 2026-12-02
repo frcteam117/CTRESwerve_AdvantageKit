@@ -21,9 +21,7 @@ public class VisionConstants {
       AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
 
   // Camera names, must match names configured on coprocessor
-  public static String camera0Name = "Jessie0"; // thriftiestcam
-  public static String camera1Name = "Jessie1"; // thriftiestcam
-  public static String camera2Name = "Jessie2"; // thriftycam
+  public static String[] cameraNames = new String[] {"Jessie0", "Jessie1", "Jessie2"};
 
   public static final double fuelDiameter = 0.1500124; // in meters; in inches it's 5.906
 
@@ -32,34 +30,29 @@ public class VisionConstants {
   // Robot to camera transforms
   // (Not used by Limelight, configure in web UI instead)
   // in meters
-  public static Transform3d robotToCamera0 =
-      new Transform3d(0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 3, Math.toRadians(180)));
-  public static Transform3d robotToCamera1 =
-      new Transform3d(0.07, -0.19, 0.53, new Rotation3d(0, Math.PI / 2, -Math.PI / 2));
-  public static Transform3d robotToCamera2 = // ESTIMATE:
-      new Transform3d(-0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 4, Math.toRadians(45)));
+  public static Transform3d[] robotToCameras =
+      new Transform3d[] {
+        new Transform3d(0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 3, Math.toRadians(180))),
+        new Transform3d(0.07, -0.19, 0.53, new Rotation3d(0, Math.PI / 2, -Math.PI / 2)),
+        new Transform3d(-0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 4, Math.toRadians(45)))
+      };
 
-  public static double[] camera0Resolution = {640, 480}; // width, height in pixels;
-  public static double[] camera1Resolution = {800, 600}; // width, height in pixels;
-  public static double[] camera2Resolution = {640, 480}; // width, height in pixels;
-  // change if different cameras use different resolutions ok bestie :3
-
-  public static double camera0FocalLength = 0.0021; // in meters; mm=2.1; thriftiestcam
-  public static double camera1FocalLength = 0.0021; // in meters; mm=2.1; thriftiestcam
-  public static double camera2FocalLength = 0.0041; // in meters; mm=4.1; thriftycam
-
-  public static double camera0SensorDiameter = 0.014; // in meters; mm=14; thriftiestcam
-  public static double camera1SensorDiameter = 0.014; // in meters; mm=14; thriftiestcam
-  public static double camera2SensorDiameter = 0.014; // in meters; mm=14; thriftycam
-
-  public static double camer0VertFOV = Degrees.of(56).in(Radians);
-  public static double camer1VertFOV = Degrees.of(56).in(Radians);
-  public static double camer2VertFOV = Degrees.of(48).in(Radians);
-
-  public static double camer0HorFOV = Degrees.of(82).in(Radians);
-  public static double camer1HorFOV = Degrees.of(82).in(Radians);
-  public static double camer2HorFOV = Degrees.of(71).in(Radians);
-
+  // all are jessie0,1,2
+  // 0,1=thriftiestcam, 2=thriftycam
+  // TODO: verify these resolutions
+  public static double[][] cameraResolutions = {
+    {640, 480}, {800, 600}, {640, 480}
+  }; // width, height in pixels;
+  public static double[] cameraFocalLengths = new double[] {0.0021, 0.0021, 0.0041}; // in meters
+  public static double[] cameraSensorDiameters = new double[] {0.014, 0.014, 0.014}; // in meters
+  public static double[] camerVertFOVs =
+      new double[] {
+        Degrees.of(56).in(Radians), Degrees.of(56).in(Radians), Degrees.of(48).in(Radians)
+      };
+  public static double[] cameraHorFOVs =
+      new double[] {
+        Degrees.of(82).in(Radians), Degrees.of(82).in(Radians), Degrees.of(71).in(Radians)
+      };
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;
   public static double maxDetectionAmbiguity = 0.45;
@@ -78,25 +71,6 @@ public class VisionConstants {
         1.0, // Camera 1
         1.0 // Camera 2
       };
-
-  //   DoubleSubscriber numResultsSub1 =
-  // jessie1SubTable.getDoubleTopic("NumberOfResults").subscribe(0.0);
-  //         DoubleArraySubscriber confidencesSub1 =
-  // jessie1SubTable.getDoubleArrayTopic("Confidences").subscribe(new double[0]);
-  //         DoubleArraySubscriber class_idsSub1 =
-  // jessie1SubTable.getDoubleArrayTopic("ClassIDs").subscribe(new double[0]);
-  //         DoubleArraySubscriber widthsSub1 =
-  // jessie1SubTable.getDoubleArrayTopic("ResultWidths").subscribe(new double[0]);
-  //         DoubleArraySubscriber heightsSub1 =
-  // jessie1SubTable.getDoubleArrayTopic("ResultHeights").subscribe(new double[0]);
-  //         // DoubleArraySubscriber angles =
-  // jessie1SubTable.getDoubleArrayTopic("ResultsAngles").subscribe(new double[0]);
-  //         // not really important for a game where the pieces are spheres ^^^
-  //         DoubleArraySubscriber centerXsSub1 =
-  // jessie1SubTable.getDoubleArrayTopic("ResultCenterXs").subscribe(new double[0]);
-  //         DoubleArraySubscriber centerYsSub1 =
-  // jessie1SubTable.getDoubleArrayTopic("ResultCenterYs").subscribe(new double[0]);
-  // ===
 
   // Multipliers to apply for MegaTag 2 observations
   public static double linearStdDevMegatag2Factor = 0.5; // More stable than full 3D solve

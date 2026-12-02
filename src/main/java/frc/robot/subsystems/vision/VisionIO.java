@@ -20,15 +20,9 @@ public interface VisionIO {
         new TargetObservation(new Rotation2d(), new Rotation2d());
     public PoseObservation[] poseObservations = new PoseObservation[0];
     public int[] tagIds = new int[0];
-    // public TFLiteResult[] detectionResults_Jessie0 = new TFLiteResult[0]; // jessie 0 is dead rn
-    // rip
-    // public TFLiteResult[] detectionResults_Jessie1 = new TFLiteResult[0];
-    // public TFLiteResult[] detectionResults_Jessie2 = new TFLiteResult[0];
+
     public TFLiteResult[] detectionResults = new TFLiteResult[0];
-    // public int numDetections_Jessie1 = 0;
-    // public int numDetections_Jessie2 = 0;
     public int numDetections = 0;
-    // public int[] tagIds = new int[0];
   }
 
   /** Represents the angle to a simple target, not used for pose estimation. */
@@ -65,5 +59,5 @@ public interface VisionIO {
     PHOTONVISION
   }
 
-  public default void updateInputs(VisionIOInputs inputs) {}
+  public default void updateInputs(VisionIOInputs inputs, int cameraIndex) {}
 }

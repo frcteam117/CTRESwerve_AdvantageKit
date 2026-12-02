@@ -44,14 +44,13 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final Drive drive;
-  private final TargetManager targetManager;
   private final Vision vision;
   private final AlignPoses alignPoses;
   // private final RangeSubsystem range;
 
   // Controller
   private final CommandPS5Controller controller = new CommandPS5Controller(0);
-
+  private final TargetManager targetManager;
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
 
@@ -74,14 +73,13 @@ public class RobotContainer {
         vision =
             new Vision(
                 targetManager,
-                targetManager::updateTargetManagerTFLiteResults,
                 drive::addVisionMeasurement,
                 new VisionIOPhotonVision(
-                    VisionConstants.camera0Name, VisionConstants.robotToCamera0),
+                    VisionConstants.cameraNames[0], VisionConstants.robotToCameras[0]),
                 new VisionIOPhotonVision(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1),
+                    VisionConstants.cameraNames[1], VisionConstants.robotToCameras[1]),
                 new VisionIOPhotonVision(
-                    VisionConstants.camera2Name, VisionConstants.robotToCamera2));
+                    VisionConstants.cameraNames[2], VisionConstants.robotToCameras[2]));
 
         // range = null;
         // range = new RangeSubsystem(new RangeIOCanRange());
@@ -118,14 +116,19 @@ public class RobotContainer {
         vision =
             new Vision(
                 targetManager,
-                targetManager::updateTargetManagerTFLiteResults,
                 drive::addVisionMeasurement,
                 new VisionIOPhotonVisionSim(
-                    VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
+                    VisionConstants.cameraNames[0],
+                    VisionConstants.robotToCameras[0],
+                    drive::getPose),
                 new VisionIOPhotonVisionSim(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose),
+                    VisionConstants.cameraNames[1],
+                    VisionConstants.robotToCameras[1],
+                    drive::getPose),
                 new VisionIOPhotonVisionSim(
-                    VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose));
+                    VisionConstants.cameraNames[2],
+                    VisionConstants.robotToCameras[2],
+                    drive::getPose));
         // range = null;
         break;
 
@@ -140,12 +143,7 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
-        vision =
-            new Vision(
-                targetManager,
-                targetManager::updateTargetManagerTFLiteResults,
-                drive::addVisionMeasurement,
-                new VisionIO[] {});
+        vision = new Vision(targetManager, drive::addVisionMeasurement, new VisionIO[] {});
 
         // range = null;
         // range = new RangeSubsystem(new RangeIO() {});
@@ -213,8 +211,8 @@ public class RobotContainer {
 
     // Switch to X pattern when X button is pressed
     controller.cross().onTrue(Commands.runOnce(drive::stopWithX, drive));
-
-    // controller.square().onTrue(DriveCommands.driveToLeastAmbiguousFuel(drive));
+    // drive to first nonambiguous fuel in targetmanager list; experiment with whileTrue & onTrue
+    controller.square().onTrue(DriveCommands.driveToFirstNonAmbiguousFuel(drive));
 
     // Reset gyro to 0° when B button is pressed
     controller
