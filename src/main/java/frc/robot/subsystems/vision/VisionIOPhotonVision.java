@@ -108,79 +108,75 @@ public class VisionIOPhotonVision implements VisionIO {
                   Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
                   Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
         }
-      } else {
-        List<PhotonTrackedTarget> targetList = result.getTargets();
-        for (PhotonTrackedTarget target : targetList) {
-          numDetections += 1;
-          var rectCorners = target.getMinAreaRectCorners();
-          double boxWidth =
-              Math.abs(target.getMinAreaRectCorners().get(0).x - rectCorners.get(1).x);
-          double boxHeight =
-              Math.abs(target.getMinAreaRectCorners().get(0).y - rectCorners.get(2).y);
-          double centerX = (target.getMinAreaRectCorners().get(0).x + rectCorners.get(1).x) / 2;
-          double centerY = (target.getMinAreaRectCorners().get(0).y + rectCorners.get(2).y) / 2;
-          // ===
-          double fuelDiameter = VisionConstants.fuelDiameter;
-          // double focalLength = VisionConstants.cameraFocalLengths[cameraIndex];
-          double[] resolution = VisionConstants.cameraResolutions[cameraIndex];
-          Transform3d robotToCamera = VisionConstants.robotToCameras[cameraIndex];
-          double vertFOV = VisionConstants.camerVertFOVs[cameraIndex];
-          double horFOV = VisionConstants.cameraHorFOVs[cameraIndex];
-          //
-          double frameWidth = resolution[0]; // in pixels
-          double frameHeight = resolution[1]; // in pixels
-          double forwardOffset;
-          double pixelOffsetY = centerY - (frameHeight / 2);
-          double fy = frameHeight / (2 * Math.tan(vertFOV / 2));
-          double fx = frameWidth / (2 * Math.tan(horFOV / 2));
-          double pixelOffsetX = centerX - (frameWidth / 2);
-          //
-          if (pixelOffsetY > 1e-3) {
-            double deltaZ = robotToCamera.getZ() - (fuelDiameter / 2.0);
-            forwardOffset = (deltaZ * fy) / pixelOffsetY;
-          } else {
-            // Object is at or above camera height (invalid ground distance)
-            forwardOffset = Double.POSITIVE_INFINITY;
-          }
-          // double yawToFuel = Math.atan(pixelOffsetX / fx);
-          double lateralOffset = forwardOffset * (pixelOffsetX / fx);
-
-          Translation2d cameraToFuelUnrotated =
-              (new Translation2d(lateralOffset, forwardOffset)
-                  .plus(robotToCamera.getTranslation().toTranslation2d()));
-
-          results.add(
-              new TFLiteResult(
-                  target.getDetectedObjectConfidence(),
-                  target.getDetectedObjectClassID(),
-                  target.getPoseAmbiguity(),
-                  boxWidth,
-                  boxHeight,
-                  centerX,
-                  centerY,
-                  cameraToFuelUnrotated.getX(),
-                  cameraToFuelUnrotated.getY()
-                  // may add Z for other gamepieces not on floor
-                  ));
+      }
+      // else {
+      List<PhotonTrackedTarget> targetList = result.getTargets();
+      for (PhotonTrackedTarget target : targetList) {
+        numDetections += 1;
+        var rectCorners = target.getMinAreaRectCorners();
+        double boxWidth = Math.abs(target.getMinAreaRectCorners().get(0).x - rectCorners.get(1).x);
+        double boxHeight = Math.abs(target.getMinAreaRectCorners().get(0).y - rectCorners.get(2).y);
+        double centerX = (target.getMinAreaRectCorners().get(0).x + rectCorners.get(1).x) / 2;
+        double centerY = (target.getMinAreaRectCorners().get(0).y + rectCorners.get(2).y) / 2;
+        // ===
+        double fuelDiameter = VisionConstants.fuelDiameter;
+        // double focalLength = VisionConstants.cameraFocalLengths[cameraIndex];
+        double[] resolution = VisionConstants.cameraResolutions[cameraIndex];
+        Transform3d robotToCamera = VisionConstants.robotToCameras[cameraIndex];
+        double vertFOV = VisionConstants.camerVertFOVs[cameraIndex];
+        double horFOV = VisionConstants.cameraHorFOVs[cameraIndex];
+        //
+        double frameWidth = resolution[0]; // in pixels
+        double frameHeight = resolution[1]; // in pixels
+        double forwardOffset;
+        double pixelOffsetY = centerY - (frameHeight / 2);
+        double fy = frameHeight / (2 * Math.tan(vertFOV / 2));
+        double fx = frameWidth / (2 * Math.tan(horFOV / 2));
+        double pixelOffsetX = centerX - (frameWidth / 2);
+        //
+        if (pixelOffsetY > 1e-3) {
+          double deltaZ = robotToCamera.getZ() - (fuelDiameter / 2.0);
+          forwardOffset = (deltaZ * fy) / pixelOffsetY;
+        } else {
+          // Object is at or above camera height (invalid ground distance)
+          forwardOffset = Double.POSITIVE_INFINITY;
         }
-      }
+        // double yawToFuel = Math.atan(pixelOffsetX / fx);
+        double lateralOffset = forwardOffset * (pixelOffsetX / fx);
 
-      // Save pose observations to inputs object
-      inputs.poseObservations = new PoseObservation[poseObservations.size()];
-      for (int i = 0; i < poseObservations.size(); i++) {
-        inputs.poseObservations[i] = poseObservations.get(i);
+        Translation2d cameraToFuelUnrotated = new Translation2d(lateralOffset, forwardOffset);
+        results.add(
+            new TFLiteResult(
+                target.getDetectedObjectConfidence(),
+                target.getDetectedObjectClassID(),
+                target.getPoseAmbiguity(),
+                boxWidth,
+                boxHeight,
+                centerX,
+                centerY,
+                cameraToFuelUnrotated.getX(),
+                cameraToFuelUnrotated.getY()
+                // may add Z for other gamepieces not on floor
+                ));
       }
-      inputs.detectionResults = new TFLiteResult[results.size()];
-      for (int i = 0; i < results.size(); i++) {
-        inputs.detectionResults[i] = results.get(i);
-      }
-      // Save tag IDs to inputs objects, save number of detections in total
-      inputs.tagIds = new int[tagIds.size()];
-      int i = 0;
-      for (int id : tagIds) {
-        inputs.tagIds[i++] = id;
-      }
-      inputs.numDetections = numDetections;
     }
+
+    // Save pose observations to inputs object
+    inputs.poseObservations = new PoseObservation[poseObservations.size()];
+    for (int i = 0; i < poseObservations.size(); i++) {
+      inputs.poseObservations[i] = poseObservations.get(i);
+    }
+    inputs.detectionResults = new TFLiteResult[results.size()];
+    for (int i = 0; i < results.size(); i++) {
+      inputs.detectionResults[i] = results.get(i);
+    }
+    // Save tag IDs to inputs objects, save number of detections in total
+    inputs.tagIds = new int[tagIds.size()];
+    int i = 0;
+    for (int id : tagIds) {
+      inputs.tagIds[i++] = id;
+    }
+    inputs.numDetections = numDetections;
   }
+  // }
 }
