@@ -357,6 +357,10 @@ public class DriveCommands {
   }
 
   public static Command driveToFirstNonAmbiguousFuel(Drive drive) {
-    return driveAndAlignToFuel(drive, () -> TargetManager.getNonAmbiguousFuelPoses().get(0));
+    // if (TargetManager.getExampleNAPose() != null) {
+      return driveAndAlignToFuel(drive, () -> TargetManager.getNonAmbiguousFuelPoses().get(0));
+    // } else {
+    //   return Commands.none();
+    // }
   }
 }

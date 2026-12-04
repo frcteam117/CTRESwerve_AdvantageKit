@@ -32,9 +32,13 @@ public class VisionConstants {
   // in meters
   public static Transform3d[] robotToCameras =
       new Transform3d[] {
-        new Transform3d(0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 3, Math.toRadians(180))),
+        new Transform3d(0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 3, Math.toRadians(0))),
         new Transform3d(0.07, -0.19, 0.53, new Rotation3d(0, Math.PI / 2, -Math.PI / 2)),
-        new Transform3d(-0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 4, Math.toRadians(45)))
+        new Transform3d(
+            -0.292,
+            0.252,
+            0.220,
+            new Rotation3d(0, Math.PI / 4, Math.toRadians(135))) // green camera
       };
 
   // all are jessie0,1,2

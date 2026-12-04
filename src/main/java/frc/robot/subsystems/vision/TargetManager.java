@@ -9,11 +9,13 @@ import edu.wpi.first.math.geometry.Translation2d;
 import frc.robot.subsystems.vision.VisionIO.TFLiteResult;
 import java.util.ArrayList;
 import java.util.List;
+import org.littletonrobotics.junction.AutoLogOutput;
 
 public class TargetManager {
 
   private Pose2d curRobotPose = new Pose2d();
   public static List<Pose2d> nonAmbiguousFuelPoses = new ArrayList<>();
+  // public static Pose2d exampleNAPose = null;
 
   public TargetManager() {}
 
@@ -41,6 +43,7 @@ public class TargetManager {
         } else {
           nonAmbiguousFuelPoses.set(14, fuelPose2d);
         }
+        // exampleNAPose = fuelPose2d;
       }
     }
   }
@@ -49,9 +52,15 @@ public class TargetManager {
     nonAmbiguousFuelPoses.clear();
   }
 
+  @AutoLogOutput
   public static List<Pose2d> getNonAmbiguousFuelPoses() {
     return nonAmbiguousFuelPoses;
   }
+
+  // @AutoLogOutput
+  // public static Pose2d getExampleNAPose() {
+  //   return exampleNAPose;
+  // }
 
   public void updateTargetManagerRobotPose(Pose2d robotPose) {
     curRobotPose = robotPose;

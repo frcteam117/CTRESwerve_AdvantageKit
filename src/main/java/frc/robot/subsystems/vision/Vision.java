@@ -174,6 +174,7 @@ public class Vision extends SubsystemBase {
     Logger.recordOutput(
         "Vision/NonAmbiguousFuelPoses",
         TargetManager.getNonAmbiguousFuelPoses().toArray(new Pose2d[0]));
+    // Logger.recordOutput("Vision/ExampleNAPose", TargetManager.getExampleNAPose());
 
     Logger.recordOutput("Vision/Summary/TagPoses", allTagPoses.toArray(new Pose3d[0]));
     Logger.recordOutput("Vision/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[0]));
