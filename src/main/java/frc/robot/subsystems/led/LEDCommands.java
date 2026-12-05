@@ -5,7 +5,7 @@ import frc.robot.subsystems.led.LEDConstants.LEDState;
 
 public class LEDCommands {
   public static Command showSchoolSpirit(LEDSubsystem led) {
-    return led.run(
+    return led.runOnce(
             () -> {
               led.setLEDState(LEDState.ALLDERDICE);
             })

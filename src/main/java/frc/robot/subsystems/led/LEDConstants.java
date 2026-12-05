@@ -19,31 +19,45 @@ public class LEDConstants {
     ARSON,
   }
 
-  private static int LED_LENGTH = 200;
+  private static int LED_LENGTH = 20; // 220;
   public static final RainbowAnimation rainbowAnimation =
-      new RainbowAnimation(0, LED_LENGTH + 8)
+      new RainbowAnimation(0, LED_LENGTH)
           .withSlot(0)
           .withBrightness(1)
           .withDirection(AnimationDirectionValue.Forward)
-          .withFrameRate(Hertz.of(150));
+          .withFrameRate(Hertz.of(300))
+          .withBrightness(1);
 
   public static final FireAnimation leftFireAnimation =
       new FireAnimation(8, 8 + LED_LENGTH / 2)
           .withSlot(1)
           .withDirection(AnimationDirectionValue.Backward)
-          .withFrameRate(Hertz.of(200));
+          .withFrameRate(Hertz.of(100))
+          .withSparking(1)
+          .withCooling(0.7)
+          .withBrightness(1);
 
   public static final FireAnimation rightFireAnimation =
       new FireAnimation(9 + LED_LENGTH / 2, LED_LENGTH)
           .withSlot(2)
           .withDirection(AnimationDirectionValue.Forward)
-          .withFrameRate(Hertz.of(200));
+          .withFrameRate(Hertz.of(100))
+          .withSparking(1)
+          .withCooling(0.7)
+          .withBrightness(1);
 
-  private static final RGBWColor green = new RGBWColor(10, 255, 10, 30);
+  private static final RGBWColor black = new RGBWColor(0, 0, 0, 0);
+  public static final SolidColor emptyBlack = new SolidColor(0, LED_LENGTH).withColor(black);
+
+  private static final RGBWColor green = new RGBWColor(10, 200, 10, 30);
   public static final SolidColor defaultGreen = new SolidColor(0, LED_LENGTH).withColor(green);
 
   public static final StrobeAnimation flashingGreen =
-      new StrobeAnimation(0, LED_LENGTH).withSlot(3).withColor(green).withUpdateFreqHz(10);
+      new StrobeAnimation(0, LED_LENGTH)
+          .withSlot(3)
+          .withColor(green)
+          .withUpdateFreqHz(300)
+          .withFrameRate(20);
 
   public static int CAN_ID = 18;
   public static final CANBus kCANBus = new CANBus("Default Name", "./logs/example.hoot");

@@ -27,6 +27,7 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import frc.robot.subsystems.led.*;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.VisionIO;
@@ -44,6 +45,7 @@ public class RobotContainer {
   private final Drive drive;
   private final Vision vision;
   private final AlignPoses alignPoses;
+  private final LEDSubsystem led;
   // private final RangeSubsystem range;
 
   // Controller
@@ -56,6 +58,7 @@ public class RobotContainer {
   public RobotContainer() {
     switch (Constants.currentMode) {
       case REAL:
+        led = new LEDSubsystem(new LEDIOReal());
         // Real robot, instantiate hardware IO implementations
         // ModuleIOTalonFX is intended for modules with TalonFX drive, TalonFX turn, and
         // a CANcoder
@@ -99,7 +102,9 @@ public class RobotContainer {
         break;
 
       case SIM:
+
         // Sim robot, instantiate physics sim IO implementations
+        led = new LEDSubsystem(new LEDIOSim());
         drive =
             new Drive(
                 new GyroIO() {},
@@ -124,6 +129,7 @@ public class RobotContainer {
 
       default:
         // Replayed robot, disable IO implementations
+        led = new LEDSubsystem(new LEDIO() {});
         drive =
             new Drive(
                 new GyroIO() {},
@@ -161,6 +167,7 @@ public class RobotContainer {
 
     alignPoses = new AlignPoses(drive);
     // Configure button bindings
+
     configureButtonBindings();
   }
 
@@ -172,12 +179,14 @@ public class RobotContainer {
    */
   private void configureButtonBindings() {
     // Default command, normal field-relative drive
+    /*
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
             drive,
             () -> -controller.getLeftY() * 0.8,
             () -> -controller.getLeftX() * 0.8,
             () -> -controller.getRightX()));
+    */
 
     // Lock to 0° when A button is held
     controller
@@ -195,7 +204,7 @@ public class RobotContainer {
     // controller.L2().onTrue(DriveCommands.pathFind(drive));
     // controller.L2().onFalse(DriveCommands.cancelPath(drive));
 
-    controller.povDown().whileTrue(alignPoses.Sequence123());
+    // controller.povDown().whileTrue(alignPoses.Sequence123());
 
     // Switch to X pattern when X button is pressed
     controller.cross().onTrue(Commands.runOnce(drive::stopWithX, drive));
@@ -210,6 +219,12 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
                     drive)
                 .ignoringDisable(true));
+
+    led.setDefaultCommand(LEDCommands.showSchoolSpirit(led));
+    controller.povDown().whileTrue(LEDCommands.comeOutToParents(led));
+    controller.povUp().whileTrue(LEDCommands.grabSomeGasoline(led));
+    controller.povLeft().whileTrue(LEDCommands.saveThePlanet(led));
+    controller.povRight().whileTrue(LEDCommands.haveAnEpisode(led));
   }
 
   /**

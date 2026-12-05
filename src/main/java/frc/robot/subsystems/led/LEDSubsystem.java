@@ -25,6 +25,7 @@ public class LEDSubsystem extends SubsystemBase {
     }
 
     currentState = newState;
+    io.clear();
     io.changeState(newState);
   }
 }

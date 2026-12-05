@@ -2,11 +2,9 @@ package frc.robot.subsystems.led;
 
 import static frc.robot.subsystems.led.LEDConstants.*;
 
-import com.ctre.phoenix6.sim.CANdleSimState;
 import frc.robot.subsystems.led.LEDConstants.LEDState;
 
 public class LEDIOSim implements LEDIO {
-  private static final CANdleSimState candle = new CANdleSimState(null);
   private static LEDState ledState = LEDState.NULL;
 
   @Override

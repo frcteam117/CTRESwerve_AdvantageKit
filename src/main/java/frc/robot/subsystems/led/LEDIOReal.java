@@ -20,6 +20,7 @@ public class LEDIOReal implements LEDIO {
     ledState = state;
     switch (state) {
       case NULL:
+        candle.setControl(emptyBlack);
         break;
       case ALLDERDICE:
         candle.setControl(defaultGreen);
