@@ -7,8 +7,6 @@
 
 package frc.robot.commands;
 
-import static frc.robot.subsystems.vision.VisionConstants.fuelDiameter;
-
 import com.pathplanner.lib.path.PathConstraints;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
@@ -353,12 +351,14 @@ public class DriveCommands {
     // Commands.runOnce( () -> {
 
     // }).andThen(
-    new SimpleDriveToPose(drive, fuelPoseSupplier, fuelDiameter);
+    new SimpleDriveToPose(drive, fuelPoseSupplier); // , fuelDiameter);
   }
 
   public static Command driveToFirstNonAmbiguousFuel(Drive drive) {
+    // Logger.recordOutput("TEST", false);
     // if (TargetManager.getExampleNAPose() != null) {
-      return driveAndAlignToFuel(drive, () -> TargetManager.getNonAmbiguousFuelPoses().get(0));
+    //   Logger.recordOutput("TEST", true);
+    return driveAndAlignToFuel(drive, () -> TargetManager.getExampleNAPose());
     // } else {
     //   return Commands.none();
     // }

@@ -30,6 +30,7 @@ public class VisionConstants {
   // Robot to camera transforms
   // (Not used by Limelight, configure in web UI instead)
   // in meters
+  // FL=0, FR=1, BL=2
   public static Transform3d[] robotToCameras =
       new Transform3d[] {
         new Transform3d(0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 3, Math.toRadians(0))),

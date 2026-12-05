@@ -134,9 +134,13 @@ public class VisionIOPhotonVision implements VisionIO {
         double fx = frameWidth / (2 * Math.tan(horFOV / 2));
         double pixelOffsetX = centerX - (frameWidth / 2);
         //
-        double deltaZ = robotToCamera.getZ() - (fuelDiameter / 2.0);
-        forwardOffset = (deltaZ * fy) / pixelOffsetY;
-
+        if (pixelOffsetY > 1e-3) {
+          double deltaZ = robotToCamera.getZ() - (fuelDiameter / 2.0);
+          forwardOffset = (deltaZ * fy) / pixelOffsetY;
+        } else {
+          // Object is at or above camera height (invalid ground distance)
+          forwardOffset = Double.POSITIVE_INFINITY;
+        }
         // double yawToFuel = Math.atan(pixelOffsetX / fx);
         double lateralOffset = forwardOffset * (pixelOffsetX / fx);
 
