@@ -212,7 +212,7 @@ public class RobotContainer {
     // Switch to X pattern when X button is pressed
     controller.cross().onTrue(Commands.runOnce(drive::stopWithX, drive));
     // drive to first nonambiguous fuel in targetmanager list; experiment with whileTrue & onTrue
-    controller.square().onTrue(DriveCommands.driveToFirstNonAmbiguousFuel(drive));
+    controller.square().onTrue(DriveCommands.driveToClosestNonAmbiguousFuel(drive));
 
     // Reset gyro to 0° when B button is pressed
     controller

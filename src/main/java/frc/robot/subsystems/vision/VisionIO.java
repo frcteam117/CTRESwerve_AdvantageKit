@@ -48,8 +48,8 @@ public interface VisionIO {
       double boxHeight,
       double centerX,
       double centerY,
-      double cameraToFuelXUnrotated,
-      double cameraToFuelYUnrotated
+      double cameraToFuelX,
+      double cameraToFuelY
       // ,double sideOfScreen
       ) {}
 

@@ -9,65 +9,101 @@ import edu.wpi.first.math.geometry.Translation2d;
 import frc.robot.subsystems.vision.VisionIO.TFLiteResult;
 import java.util.ArrayList;
 import java.util.List;
+import org.littletonrobotics.junction.Logger;
 
 public class TargetManager {
 
-  private Pose2d curRobotPose = new Pose2d();
+  private static Pose2d curRobotPose = new Pose2d();
   public static List<Pose2d> nonAmbiguousFuelPoses = new ArrayList<>();
-  public static Pose2d exampleNAPose = null;
+  public static List<Pose2d> lastNonAmbiguousFuelPoses = new ArrayList<>();
+
+  // public static Pose2d exampleNAPose = null;
 
   public TargetManager() {}
 
   public void updateWithResults(TFLiteResult[] results, int cameraIndex) {
+    nonAmbiguousFuelPoses.clear();
+
     Rotation2d robotRot = curRobotPose.getRotation();
     for (TFLiteResult result : results) {
       if (result.ambiguity() < maxAmbiguity) {
-        Translation2d cameraToFuelRotated =
-            new Translation2d(result.cameraToFuelXUnrotated(), result.cameraToFuelYUnrotated());
+        Translation2d cameraToFuel =
+            new Translation2d(result.cameraToFuelX(), result.cameraToFuelY());
         // .rotateBy(robotRot);
 
-        Translation2d robotToFuelRotated =
-            cameraToFuelRotated.minus(
+        Translation2d robotToFuel =
+            cameraToFuel.minus(
                 VisionConstants.robotToCameras[cameraIndex].getTranslation().toTranslation2d());
 
         // empty rotation 2d for now bc fuel orientation doesn't matter bc they're spheres
         Pose2d fuelPose2d =
-            curRobotPose.plus((new Transform2d(robotToFuelRotated, new Rotation2d())).inverse());
+            curRobotPose.plus((new Transform2d(robotToFuel, new Rotation2d())).inverse());
 
         // ensuring list is always 15 objects long--if it's at max capacity, it just overwrites
         // index 14 (#15)
         // is this a good way to do it?
         // checks if the fuel pose is outside the field perimeters
-        if (fuelPose2d.getX() > VisionConstants.aprilTagLayout.getFieldLength()
-            || fuelPose2d.getY() > VisionConstants.aprilTagLayout.getFieldWidth()) {
-          // pass
-        } else {
+        // and makes sure no part of pose is NaN
+        if (!((fuelPose2d.getX() > VisionConstants.aprilTagLayout.getFieldLength()
+                || fuelPose2d.getY() > VisionConstants.aprilTagLayout.getFieldWidth()))
+            && (!(Double.isNaN(fuelPose2d.getX())
+                || Double.isNaN(fuelPose2d.getY())
+                || Double.isNaN(fuelPose2d.getRotation().getRadians())))) {
           if (nonAmbiguousFuelPoses.size() < 15) {
             nonAmbiguousFuelPoses.add(fuelPose2d);
           } else {
             nonAmbiguousFuelPoses.set(14, fuelPose2d);
           }
-          // make sure no part of pose is NaN
-          if (!(Double.isNaN(fuelPose2d.getX())
-              || Double.isNaN(fuelPose2d.getY())
-              || Double.isNaN(fuelPose2d.getRotation().getRadians()))) {
-            exampleNAPose = fuelPose2d;
-          }
+          // exampleNAPose = fuelPose2d;
         }
       }
     }
+
+    lastNonAmbiguousFuelPoses = nonAmbiguousFuelPoses;
   }
 
-  public void clearPoseList() {
-    nonAmbiguousFuelPoses.clear();
-  }
+  // public void clearPoseList() {
+  //   if (!nonAmbiguousFuelPoses.isEmpty()) {
+  //     lastNonAmbiguousFuelPoses = nonAmbiguousFuelPoses;
+  //     nonAmbiguousFuelPoses.clear();
+  //   }
+  // }
 
   public static List<Pose2d> getNonAmbiguousFuelPoses() {
     return nonAmbiguousFuelPoses;
   }
+  // use for scenarios where you can't have an empty list
+  public static List<Pose2d> getLastNonAmbiguousFuelPoses() {
+    return lastNonAmbiguousFuelPoses;
+  }
 
-  public static Pose2d getExampleNAPose() {
-    return exampleNAPose;
+  // fixes overload problem as this onyl runs when the button is pressed &
+  // only loops through maximum 15 items :)
+  // also may want to add one that returns the closest accounting for rotation time?
+  // because that will be important for autoalign
+  public static Pose2d getClosestNonAmbiguousFuelPose() {
+    if (lastNonAmbiguousFuelPoses.size() > 0) {
+      Pose2d closest = lastNonAmbiguousFuelPoses.get(0);
+      for (Pose2d pose : lastNonAmbiguousFuelPoses) {
+        // if pose is closer to robot than current closest, set closest to that pose
+        if (closest.getTranslation().getDistance(curRobotPose.getTranslation())
+            > pose.getTranslation().getDistance(curRobotPose.getTranslation())) {
+          closest = pose;
+        }
+      }
+      Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", "closest");
+      return closest;
+    } else {
+      Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", "null");
+      return null;
+    }
+  }
+
+  // public static Pose2d getExampleNAPose() {
+  //   return exampleNAPose;
+  // }
+  public static Pose2d getStoredRobotPose() {
+    return curRobotPose;
   }
 
   public void updateTargetManagerRobotPose(Pose2d robotPose) {

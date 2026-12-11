@@ -7,6 +7,8 @@
 
 package frc.robot.commands;
 
+import static frc.robot.subsystems.vision.VisionConstants.fuelDiameter;
+
 import com.pathplanner.lib.path.PathConstraints;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
@@ -31,7 +33,6 @@ import java.text.NumberFormat;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
-import java.util.function.Supplier;
 
 public class DriveCommands {
   private static final double DEADBAND = 0.1;
@@ -345,22 +346,44 @@ public class DriveCommands {
     return Commands.runOnce(drive::stop, drive);
   }
     */
-  // Drive to detected fuel:
-  public static Command driveAndAlignToFuel(Drive drive, Supplier<Pose2d> fuelPoseSupplier) {
-    return
-    // Commands.runOnce( () -> {
+  // Drive to target:
+  // distBuffer for aligning but leaving space between robot and target
+  // will need another command if the alignedRot is a fixed value, like parallel to a wall
+  public static Command driveAndAlignToTarget(Drive drive, Pose2d pose, double distBuffer) {
+    // returns SimpleDriveToPose with the pose target adjusted for align angle & distance buffer
+    return (pose == null)
+        ? Commands.none()
+        : new SimpleDriveToPose(
+            drive,
+            () -> {
+              // gets angle from robot to object
+              double alignedRot =
+                  Math.atan2(
+                      TargetManager.getStoredRobotPose().getX() - pose.getX(),
+                      TargetManager.getStoredRobotPose().getY() - pose.getY());
+              // gets translation components adjusted for distance buffer
+              double distToTarget =
+                  pose.getTranslation()
+                      .getDistance(TargetManager.getStoredRobotPose().getTranslation());
+              double lengthRatio = (distToTarget - distBuffer) / distToTarget;
 
-    // }).andThen(
-    new SimpleDriveToPose(drive, fuelPoseSupplier); // , fuelDiameter);
+              // adjusts for distance buffer by multiplying side lengths of robot to fuel by
+              // hypotenuse
+              // length ratio
+              Translation2d adjustedTranslation =
+                  (TargetManager.getStoredRobotPose().getTranslation().minus(pose.getTranslation()))
+                      .times(lengthRatio);
+              // === // there may be a slightly better way to format this math but I think it's
+              // correct
+              return new Pose2d(
+                  TargetManager.getStoredRobotPose().getTranslation().minus(adjustedTranslation),
+                  new Rotation2d(alignedRot));
+              // ===
+            });
   }
 
-  public static Command driveToFirstNonAmbiguousFuel(Drive drive) {
-    // Logger.recordOutput("TEST", false);
-    // if (TargetManager.getExampleNAPose() != null) {
-    //   Logger.recordOutput("TEST", true);
-    return driveAndAlignToFuel(drive, () -> TargetManager.getExampleNAPose());
-    // } else {
-    //   return Commands.none();
-    // }
+  public static Command driveToClosestNonAmbiguousFuel(Drive drive) {
+    return driveAndAlignToTarget(
+        drive, TargetManager.getClosestNonAmbiguousFuelPose(), fuelDiameter);
   }
 }
