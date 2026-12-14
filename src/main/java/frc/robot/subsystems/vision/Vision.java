@@ -76,7 +76,7 @@ public class Vision extends SubsystemBase {
     List<Pose3d> allRobotPosesRejected = new LinkedList<>();
 
     // // clear targetManager poseList before updating all its values
-    // targetManager.clearPoseList();
+    targetManager.clearPoseList();
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < io.length; cameraIndex++) {
       // Update disconnected alert
@@ -171,6 +171,7 @@ public class Vision extends SubsystemBase {
     }
 
     // Log summary data
+    // TargetManager.getClosestNonAmbiguousFuelPose();
     Logger.recordOutput(
         "Vision/NonAmbiguousFuelPoses",
         TargetManager.getNonAmbiguousFuelPoses().toArray(new Pose2d[0]));

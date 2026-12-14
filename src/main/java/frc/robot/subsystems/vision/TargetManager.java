@@ -22,7 +22,6 @@ public class TargetManager {
   public TargetManager() {}
 
   public void updateWithResults(TFLiteResult[] results, int cameraIndex) {
-    nonAmbiguousFuelPoses.clear();
 
     Rotation2d robotRot = curRobotPose.getRotation();
     for (TFLiteResult result : results) {
@@ -44,30 +43,34 @@ public class TargetManager {
         // is this a good way to do it?
         // checks if the fuel pose is outside the field perimeters
         // and makes sure no part of pose is NaN
-        if (!((fuelPose2d.getX() > VisionConstants.aprilTagLayout.getFieldLength()
-                || fuelPose2d.getY() > VisionConstants.aprilTagLayout.getFieldWidth()))
-            && (!(Double.isNaN(fuelPose2d.getX())
-                || Double.isNaN(fuelPose2d.getY())
-                || Double.isNaN(fuelPose2d.getRotation().getRadians())))) {
+        // add checking if its a negative too?
+        boolean isValid =
+            !Double.isNaN(fuelPose2d.getX())
+                && !Double.isNaN(fuelPose2d.getY())
+                && !Double.isNaN(fuelPose2d.getRotation().getRadians());
+        // && fuelPose2d.getX() >= 0
+        // && fuelPose2d.getY() >= 0
+        // && fuelPose2d.getX() <= VisionConstants.aprilTagLayout.getFieldLength()
+        // && fuelPose2d.getY() <= VisionConstants.aprilTagLayout.getFieldWidth();
+
+        if (isValid) {
           if (nonAmbiguousFuelPoses.size() < 15) {
             nonAmbiguousFuelPoses.add(fuelPose2d);
           } else {
             nonAmbiguousFuelPoses.set(14, fuelPose2d);
           }
-          // exampleNAPose = fuelPose2d;
+        }
+
+        if (!nonAmbiguousFuelPoses.isEmpty()) {
+          lastNonAmbiguousFuelPoses = new ArrayList<>(nonAmbiguousFuelPoses);
         }
       }
     }
-
-    lastNonAmbiguousFuelPoses = nonAmbiguousFuelPoses;
   }
 
-  // public void clearPoseList() {
-  //   if (!nonAmbiguousFuelPoses.isEmpty()) {
-  //     lastNonAmbiguousFuelPoses = nonAmbiguousFuelPoses;
-  //     nonAmbiguousFuelPoses.clear();
-  //   }
-  // }
+  public void clearPoseList() {
+    nonAmbiguousFuelPoses.clear();
+  }
 
   public static List<Pose2d> getNonAmbiguousFuelPoses() {
     return nonAmbiguousFuelPoses;
@@ -86,15 +89,18 @@ public class TargetManager {
       Pose2d closest = lastNonAmbiguousFuelPoses.get(0);
       for (Pose2d pose : lastNonAmbiguousFuelPoses) {
         // if pose is closer to robot than current closest, set closest to that pose
-        if (closest.getTranslation().getDistance(curRobotPose.getTranslation())
-            > pose.getTranslation().getDistance(curRobotPose.getTranslation())) {
-          closest = pose;
+        if (closest == null
+            || (closest.getTranslation().getDistance(curRobotPose.getTranslation())
+                > pose.getTranslation().getDistance(curRobotPose.getTranslation()))) {
+          if (pose != null) {
+            closest = pose;
+          }
         }
       }
-      Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", "closest");
+      Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", closest);
       return closest;
     } else {
-      Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", "null");
+      Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", new Pose2d());
       return null;
     }
   }
