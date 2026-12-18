@@ -77,6 +77,12 @@ public class Vision extends SubsystemBase {
 
     // // clear targetManager poseList before updating all its values
     targetManager.clearPoseList();
+    // === update targetManager with each of the camera's results
+    targetManager.updateWithResults(
+      // inputs[0].detectionResults,
+      inputs[1].detectionResults
+      // ,inputs[2].detectionResults
+      );
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < io.length; cameraIndex++) {
       // Update disconnected alert
@@ -95,8 +101,6 @@ public class Vision extends SubsystemBase {
           tagPoses.add(tagPose.get());
         }
       }
-      // === update targetManager with each of the camera's results
-      targetManager.updateWithResults(inputs[cameraIndex].detectionResults, cameraIndex);
 
       // Loop over pose observations
       for (var observation : inputs[cameraIndex].poseObservations) {

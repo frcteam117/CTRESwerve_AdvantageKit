@@ -21,9 +21,22 @@ public class TargetManager {
 
   public TargetManager() {}
 
-  public void updateWithResults(TFLiteResult[] results, int cameraIndex) {
+  public void updateWithResults(
+    // TFLiteResult[] results0,
+    TFLiteResult[] results1
+    // TFLiteResult[] results2
+    ) {
+    // Rotation2d robotRot = curRobotPose.getRotation();
 
-    Rotation2d robotRot = curRobotPose.getRotation();
+    // update tracked poses with each camera's results
+    updateTrackedPosesWithCameraResults(results1, 1);
+
+    if (!nonAmbiguousFuelPoses.isEmpty()) {
+      lastNonAmbiguousFuelPoses = new ArrayList<>(nonAmbiguousFuelPoses);
+    }
+  }
+
+  public void updateTrackedPosesWithCameraResults(TFLiteResult[] results, int cameraIndex) {
     for (TFLiteResult result : results) {
       if (result.ambiguity() < maxAmbiguity) {
         Translation2d cameraToFuel =
@@ -62,11 +75,7 @@ public class TargetManager {
         }
       }
     }
-    if (!nonAmbiguousFuelPoses.isEmpty()) {
-      lastNonAmbiguousFuelPoses = new ArrayList<>(nonAmbiguousFuelPoses);
-    }
   }
-
   public void clearPoseList() {
     nonAmbiguousFuelPoses.clear();
   }
