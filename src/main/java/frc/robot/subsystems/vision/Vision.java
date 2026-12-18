@@ -79,10 +79,10 @@ public class Vision extends SubsystemBase {
     targetManager.clearPoseList();
     // === update targetManager with each of the camera's results
     targetManager.updateWithResults(
-      // inputs[0].detectionResults,
-      inputs[1].detectionResults
-      // ,inputs[2].detectionResults
-      );
+        // inputs[0].detectionResults,
+        inputs[1].detectionResults
+        // ,inputs[2].detectionResults
+        );
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < io.length; cameraIndex++) {
       // Update disconnected alert

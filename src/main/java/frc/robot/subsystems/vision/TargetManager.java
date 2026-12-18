@@ -22,10 +22,10 @@ public class TargetManager {
   public TargetManager() {}
 
   public void updateWithResults(
-    // TFLiteResult[] results0,
-    TFLiteResult[] results1
-    // TFLiteResult[] results2
-    ) {
+      // TFLiteResult[] results0,
+      TFLiteResult[] results1
+      // TFLiteResult[] results2
+      ) {
     // Rotation2d robotRot = curRobotPose.getRotation();
 
     // update tracked poses with each camera's results
@@ -76,6 +76,7 @@ public class TargetManager {
       }
     }
   }
+
   public void clearPoseList() {
     nonAmbiguousFuelPoses.clear();
   }
