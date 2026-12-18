@@ -174,10 +174,16 @@ public class Vision extends SubsystemBase {
     // TargetManager.getClosestNonAmbiguousFuelPose();
     Logger.recordOutput(
         "Vision/NonAmbiguousFuelPoses",
-        TargetManager.getNonAmbiguousFuelPoses().toArray(new Pose2d[0]));
+        targetManager.getNonAmbiguousFuelPoses().toArray(new Pose2d[0]));
     Logger.recordOutput(
         "Vision/LastNonAmbiguousFuelPoses",
-        TargetManager.getLastNonAmbiguousFuelPoses().toArray(new Pose2d[0]));
+        targetManager.getLastNonAmbiguousFuelPoses().toArray(new Pose2d[0]));
+    // Logger.recordOutput(
+    //     "TargetManager/getClosestNonAmbiguousFuelPose",
+    //     targetManager.getClosestNonAmbiguousFuelPose());
+
+    // Logger.recordOutput(
+    //     "lastNonAmbiguousFuelPosesSize", targetManager.getLastNonAmbiguousFuelPoses().size());
 
     Logger.recordOutput("Vision/Summary/TagPoses", allTagPoses.toArray(new Pose3d[0]));
     Logger.recordOutput("Vision/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[0]));

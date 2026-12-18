@@ -14,8 +14,8 @@ import org.littletonrobotics.junction.Logger;
 public class TargetManager {
 
   private static Pose2d curRobotPose = new Pose2d();
-  public static List<Pose2d> nonAmbiguousFuelPoses = new ArrayList<>();
-  public static List<Pose2d> lastNonAmbiguousFuelPoses = new ArrayList<>();
+  public List<Pose2d> nonAmbiguousFuelPoses = new ArrayList<>();
+  public List<Pose2d> lastNonAmbiguousFuelPoses = new ArrayList<>();
 
   // public static Pose2d exampleNAPose = null;
 
@@ -60,11 +60,10 @@ public class TargetManager {
             nonAmbiguousFuelPoses.set(14, fuelPose2d);
           }
         }
-
-        if (!nonAmbiguousFuelPoses.isEmpty()) {
-          lastNonAmbiguousFuelPoses = new ArrayList<>(nonAmbiguousFuelPoses);
-        }
       }
+    }
+    if (!nonAmbiguousFuelPoses.isEmpty()) {
+      lastNonAmbiguousFuelPoses = new ArrayList<>(nonAmbiguousFuelPoses);
     }
   }
 
@@ -72,11 +71,11 @@ public class TargetManager {
     nonAmbiguousFuelPoses.clear();
   }
 
-  public static List<Pose2d> getNonAmbiguousFuelPoses() {
+  public List<Pose2d> getNonAmbiguousFuelPoses() {
     return nonAmbiguousFuelPoses;
   }
   // use for scenarios where you can't have an empty list
-  public static List<Pose2d> getLastNonAmbiguousFuelPoses() {
+  public List<Pose2d> getLastNonAmbiguousFuelPoses() {
     return lastNonAmbiguousFuelPoses;
   }
 
@@ -84,10 +83,13 @@ public class TargetManager {
   // only loops through maximum 15 items :)
   // also may want to add one that returns the closest accounting for rotation time?
   // because that will be important for autoalign
-  public static Pose2d getClosestNonAmbiguousFuelPose() {
-    if (lastNonAmbiguousFuelPoses.size() > 0) {
-      Pose2d closest = lastNonAmbiguousFuelPoses.get(0);
-      for (Pose2d pose : lastNonAmbiguousFuelPoses) {
+
+  public Pose2d getClosestNonAmbiguousFuelPose() {
+    // Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPoseCounter", Math.random());
+
+    if (getLastNonAmbiguousFuelPoses().size() > 0) {
+      Pose2d closest = getLastNonAmbiguousFuelPoses().get(0);
+      for (Pose2d pose : getLastNonAmbiguousFuelPoses()) {
         // if pose is closer to robot than current closest, set closest to that pose
         if (closest == null
             || (closest.getTranslation().getDistance(curRobotPose.getTranslation())
@@ -100,6 +102,7 @@ public class TargetManager {
       Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", closest);
       return closest;
     } else {
+
       Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", new Pose2d());
       return null;
     }

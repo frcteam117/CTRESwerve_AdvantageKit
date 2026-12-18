@@ -25,6 +25,7 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.vision.TargetManager;
 import frc.robot.util.TunableDouble;
@@ -33,6 +34,7 @@ import java.text.NumberFormat;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 public class DriveCommands {
   private static final double DEADBAND = 0.1;
@@ -349,18 +351,20 @@ public class DriveCommands {
   // Drive to target:
   // distBuffer for aligning but leaving space between robot and target
   // will need another command if the alignedRot is a fixed value, like parallel to a wall
-  public static Command driveAndAlignToTarget(Drive drive, Pose2d pose, double distBuffer) {
+  public static Command driveAndAlignToTarget(
+      Drive drive, Supplier<Pose2d> poseSupplier, double distBuffer) {
     // returns SimpleDriveToPose with the pose target adjusted for align angle & distance buffer
-    return (pose == null)
-        ? Commands.none()
-        : new SimpleDriveToPose(
+    return new ConditionalCommand(
+        Commands.none(),
+        new SimpleDriveToPose(
             drive,
             () -> {
+              Pose2d pose = poseSupplier.get();
               // gets angle from robot to object
               double alignedRot =
                   Math.atan2(
-                      TargetManager.getStoredRobotPose().getX() - pose.getX(),
-                      TargetManager.getStoredRobotPose().getY() - pose.getY());
+                      TargetManager.getStoredRobotPose().getY() - pose.getY(),
+                      TargetManager.getStoredRobotPose().getX() - pose.getX());
               // gets translation components adjusted for distance buffer
               double distToTarget =
                   pose.getTranslation()
@@ -379,11 +383,11 @@ public class DriveCommands {
                   TargetManager.getStoredRobotPose().getTranslation().minus(adjustedTranslation),
                   new Rotation2d(alignedRot));
               // ===
-            });
+            }),
+        () -> poseSupplier.get() == null);
   }
 
-  public static Command driveToClosestNonAmbiguousFuel(Drive drive) {
-    return driveAndAlignToTarget(
-        drive, TargetManager.getClosestNonAmbiguousFuelPose(), fuelDiameter);
+  public static Command driveToClosestNonAmbiguousFuel(Drive drive, Supplier<Pose2d> poseSupplier) {
+    return driveAndAlignToTarget(drive, poseSupplier, fuelDiameter * 4);
   }
 }
