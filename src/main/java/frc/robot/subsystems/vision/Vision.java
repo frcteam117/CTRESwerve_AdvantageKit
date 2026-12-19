@@ -75,8 +75,6 @@ public class Vision extends SubsystemBase {
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
     List<Pose3d> allRobotPosesRejected = new LinkedList<>();
 
-    // // clear targetManager poseList before updating all its values
-    targetManager.clearPoseList();
     // === update targetManager with each of the camera's results
     targetManager.updateWithResults(
         // inputs[0].detectionResults,
@@ -176,12 +174,17 @@ public class Vision extends SubsystemBase {
 
     // Log summary data
     // TargetManager.getClosestNonAmbiguousFuelPose();
-    Logger.recordOutput(
-        "Vision/NonAmbiguousFuelPoses",
-        targetManager.getNonAmbiguousFuelPoses().toArray(new Pose2d[0]));
-    Logger.recordOutput(
-        "Vision/LastNonAmbiguousFuelPoses",
-        targetManager.getLastNonAmbiguousFuelPoses().toArray(new Pose2d[0]));
+    // Logger.recordOutput(
+    //     "Vision/NonAmbiguousFuelPoses",
+    //     targetManager.getNonAmbiguousFuelPoses().toArray(new Pose2d[0]));
+
+    // create list of all tracked fuel poses to publish to advantagescope
+    var trackedFuel = targetManager.getTrackedFuel().getFuel();
+    Pose2d[] poseList = new Pose2d[trackedFuel.size()];
+    for (int i = 0; i < trackedFuel.size(); i++) {
+      poseList[0] = trackedFuel.get(i).lastSeenPose;
+    }
+    Logger.recordOutput("Vision/TrackedFuel", poseList);
     // Logger.recordOutput(
     //     "TargetManager/getClosestNonAmbiguousFuelPose",
     //     targetManager.getClosestNonAmbiguousFuelPose());

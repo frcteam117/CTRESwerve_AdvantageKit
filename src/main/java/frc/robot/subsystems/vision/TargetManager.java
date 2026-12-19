@@ -6,20 +6,23 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.wpilibj.RobotController;
+import frc.robot.subsystems.vision.TrackedFuel.Fuel;
 import frc.robot.subsystems.vision.VisionIO.TFLiteResult;
 import java.util.ArrayList;
-import java.util.List;
-import org.littletonrobotics.junction.Logger;
 
 public class TargetManager {
 
   private static Pose2d curRobotPose = new Pose2d();
-  public List<Pose2d> nonAmbiguousFuelPoses = new ArrayList<>();
-  public List<Pose2d> lastNonAmbiguousFuelPoses = new ArrayList<>();
+  // public List<Pose2d> nonAmbiguousFuelPoses = new ArrayList<>();
+  // public List<Pose2d> lastNonAmbiguousFuelPoses = new ArrayList<>();
+  public TrackedFuel trackedFuel;
 
   // public static Pose2d exampleNAPose = null;
 
-  public TargetManager() {}
+  public TargetManager() {
+    trackedFuel = new TrackedFuel(new ArrayList<>());
+  }
 
   public void updateWithResults(
       // TFLiteResult[] results0,
@@ -31,9 +34,9 @@ public class TargetManager {
     // update tracked poses with each camera's results
     updateTrackedPosesWithCameraResults(results1, 1);
 
-    if (!nonAmbiguousFuelPoses.isEmpty()) {
-      lastNonAmbiguousFuelPoses = new ArrayList<>(nonAmbiguousFuelPoses);
-    }
+    // if (!nonAmbiguousFuelPoses.isEmpty()) {
+    //   lastNonAmbiguousFuelPoses = new ArrayList<>(nonAmbiguousFuelPoses);
+    // }
   }
 
   public void updateTrackedPosesWithCameraResults(TFLiteResult[] results, int cameraIndex) {
@@ -67,40 +70,39 @@ public class TargetManager {
         // && fuelPose2d.getY() <= VisionConstants.aprilTagLayout.getFieldWidth();
 
         if (isValid) {
-          if (nonAmbiguousFuelPoses.size() < 15) {
-            nonAmbiguousFuelPoses.add(fuelPose2d);
-          } else {
-            nonAmbiguousFuelPoses.set(14, fuelPose2d);
-          }
+          trackedFuel.updateOneFuelPositionWithTime(fuelPose2d, RobotController.getFPGATime());
+          // if (nonAmbiguousFuelPoses.size() < 15) {
+          //   nonAmbiguousFuelPoses.add(fuelPose2d);
+          // } else {
+          //   nonAmbiguousFuelPoses.set(14, fuelPose2d);
+          // }
         }
       }
     }
   }
 
-  public void clearPoseList() {
-    nonAmbiguousFuelPoses.clear();
-  }
+  // public void clearPoseList() {
+  //   nonAmbiguousFuelPoses.clear();
+  // }
 
-  public List<Pose2d> getNonAmbiguousFuelPoses() {
-    return nonAmbiguousFuelPoses;
-  }
+  // public List<Pose2d> getNonAmbiguousFuelPoses() {
+  //   return nonAmbiguousFuelPoses;
+  // }
   // use for scenarios where you can't have an empty list
-  public List<Pose2d> getLastNonAmbiguousFuelPoses() {
-    return lastNonAmbiguousFuelPoses;
+  public TrackedFuel getTrackedFuel() {
+    return trackedFuel;
   }
 
-  // fixes overload problem as this onyl runs when the button is pressed &
-  // only loops through maximum 15 items :)
   // also may want to add one that returns the closest accounting for rotation time?
   // because that will be important for autoalign
-
   public Pose2d getClosestNonAmbiguousFuelPose() {
     // Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPoseCounter", Math.random());
-
-    if (getLastNonAmbiguousFuelPoses().size() > 0) {
-      Pose2d closest = getLastNonAmbiguousFuelPoses().get(0);
-      for (Pose2d pose : getLastNonAmbiguousFuelPoses()) {
+    var allFuel = trackedFuel.getFuel();
+    if (allFuel.size() > 0) {
+      Pose2d closest = allFuel.get(0).lastSeenPose;
+      for (Fuel fuel : trackedFuel.getFuel()) {
         // if pose is closer to robot than current closest, set closest to that pose
+        Pose2d pose = fuel.lastSeenPose;
         if (closest == null
             || (closest.getTranslation().getDistance(curRobotPose.getTranslation())
                 > pose.getTranslation().getDistance(curRobotPose.getTranslation()))) {
@@ -109,11 +111,10 @@ public class TargetManager {
           }
         }
       }
-      Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", closest);
+      // Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", closest);
       return closest;
     } else {
-
-      Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", new Pose2d());
+      // Logger.recordOutput("TargetManager/getClosestNonAmbiguousFuelPose", new Pose2d());
       return null;
     }
   }

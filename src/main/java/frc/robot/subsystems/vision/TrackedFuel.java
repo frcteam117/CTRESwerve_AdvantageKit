@@ -11,18 +11,43 @@ public class TrackedFuel {
   //
   private List<Fuel> trackedFuel;
 
-  public record Fuel(Pose2d lastSeenPosition, double lastSeenTimeStamp) {}
+  public class Fuel {
+    public Pose2d lastSeenPose;
+    public double lastSeenTimeStamp;
 
-  public TrackedFuel(List<Fuel> fuel) {
-    this.trackedFuel = trackedFuel;
+    public Fuel(Pose2d initialPose, double initialTimeStamp) {
+      this.lastSeenPose = initialPose;
+      this.lastSeenTimeStamp = initialTimeStamp;
+    }
   }
 
+  public TrackedFuel(List<Fuel> fuel) {
+    this.trackedFuel = fuel;
+  }
+
+  // ** loops through tracked poses & updates existing fuel and adds new ones */
+  // TODO: use hash sets to save memory/time?
+  // because right now it loops through the whole list several times per loop and thats not great
+  // esp
+  // with more gamepieces
+  // TODO: figure out how to actually use a hash set for this
   public void updateOneFuelPositionWithTime(Pose2d pose, double timeStamp) {
+    boolean addFuel = true;
     for (Fuel fuel : trackedFuel) {
-      if (isPoseNear(fuel.lastSeenPosition, pose, acceptableDistOffset)) {
-        fuel.lastSeenPosition = pose;
+      if (isPoseNear(fuel.lastSeenPose, pose, acceptableDistOffset)) {
+        fuel.lastSeenPose = pose;
+        fuel.lastSeenTimeStamp = timeStamp;
+        addFuel = false;
+        break;
       }
     }
+    if (addFuel) {
+      trackedFuel.add(new Fuel(pose, timeStamp));
+    }
+  }
+
+  public List<Fuel> getFuel() {
+    return trackedFuel;
   }
 
   /** Checks if pose1 is within an acceptable offset of pose2 */
