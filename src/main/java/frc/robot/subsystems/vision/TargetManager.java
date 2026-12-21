@@ -32,6 +32,7 @@ public class TargetManager {
     // Rotation2d robotRot = curRobotPose.getRotation();
 
     // update tracked poses with each camera's results
+    trackedFuel.clearOutdatedFuel();
     updateTrackedPosesWithCameraResults(results1, 1);
 
     // if (!nonAmbiguousFuelPoses.isEmpty()) {

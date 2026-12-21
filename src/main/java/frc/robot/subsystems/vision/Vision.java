@@ -180,11 +180,13 @@ public class Vision extends SubsystemBase {
 
     // create list of all tracked fuel poses to publish to advantagescope
     var trackedFuel = targetManager.getTrackedFuel().getFuel();
-    Pose2d[] poseList = new Pose2d[trackedFuel.size()];
+
     for (int i = 0; i < trackedFuel.size(); i++) {
-      poseList[0] = trackedFuel.get(i).lastSeenPose;
+      var fuel = trackedFuel.get(i);
+      Logger.recordOutput("Vision/TrackedFuel_" + fuel.index + "/lastSeenPose", fuel.lastSeenPose);
+      Logger.recordOutput(
+          "Vision/TrackedFuel_" + fuel.index + "/lastSeenTimestamp", fuel.lastSeenTimeStamp);
     }
-    Logger.recordOutput("Vision/TrackedFuel", poseList);
     // Logger.recordOutput(
     //     "TargetManager/getClosestNonAmbiguousFuelPose",
     //     targetManager.getClosestNonAmbiguousFuelPose());

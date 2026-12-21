@@ -1,6 +1,7 @@
 package frc.robot.subsystems.vision;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.RobotController;
 import java.util.List;
 
 public class TrackedFuel {
@@ -12,10 +13,12 @@ public class TrackedFuel {
   private List<Fuel> trackedFuel;
 
   public class Fuel {
+    public int index;
     public Pose2d lastSeenPose;
     public double lastSeenTimeStamp;
 
-    public Fuel(Pose2d initialPose, double initialTimeStamp) {
+    public Fuel(int index, Pose2d initialPose, double initialTimeStamp) {
+      this.index = index;
       this.lastSeenPose = initialPose;
       this.lastSeenTimeStamp = initialTimeStamp;
     }
@@ -42,7 +45,17 @@ public class TrackedFuel {
       }
     }
     if (addFuel) {
-      trackedFuel.add(new Fuel(pose, timeStamp));
+      trackedFuel.add(new Fuel(trackedFuel.size(), pose, timeStamp));
+    }
+  }
+
+  /** removes all fuel that havent been seen in 3 seconds or more from trackedFuel */
+  public void clearOutdatedFuel() {
+    for (Fuel fuel : trackedFuel) {
+      double timeSinceSeen = RobotController.getFPGATime() - fuel.lastSeenTimeStamp;
+      if (timeSinceSeen > 300) { // in microseconds: CHECK IF 300 IS RIGHT
+        trackedFuel.remove(fuel.index);
+      }
     }
   }
 
