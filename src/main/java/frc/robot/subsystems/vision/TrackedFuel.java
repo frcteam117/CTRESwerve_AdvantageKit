@@ -38,12 +38,14 @@ public class TrackedFuel {
   // TODO: figure out how to actually use a hash set for this
   public void updateOneFuelPositionWithTime(Pose2d pose, double timeStamp) {
     boolean addFuel = true;
-    for (Fuel fuel : trackedFuel) {
-      if (isPoseNear(fuel.lastSeenPose, pose, acceptableDistOffset)) {
-        fuel.lastSeenPose = pose;
-        fuel.lastSeenTimeStamp = timeStamp;
-        addFuel = false;
-        break;
+    if (trackedFuel.size() > 0) {
+      for (Fuel fuel : trackedFuel) {
+        if (isPoseNear(fuel.lastSeenPose, pose, acceptableDistOffset)) {
+          fuel.lastSeenPose = pose;
+          fuel.lastSeenTimeStamp = timeStamp;
+          addFuel = false;
+          break;
+        }
       }
     }
     if (addFuel) {
@@ -52,14 +54,19 @@ public class TrackedFuel {
   }
 
   /** removes all fuel that havent been seen in 3 seconds or more from trackedFuel */
+  // TODO: fix the index thingy
+  // iterate backwards so u dont mess up the other indexes ^^
   public void clearOutdatedFuel() {
-    int index = 0;
-    for (Fuel fuel : trackedFuel) {
-      double timeSinceSeen = RobotController.getFPGATime() - fuel.lastSeenTimeStamp;
-      if (timeSinceSeen > 3000000) { // 3 million microseconds
-        trackedFuel.remove(index);
+    if (trackedFuel.size() > 0) {
+      for (int i = trackedFuel.size() - 1; i >= 0; i--) {
+        var fuel = trackedFuel.get(i);
+        double timeSinceSeen = RobotController.getFPGATime() - fuel.lastSeenTimeStamp;
+        if (timeSinceSeen > 3e6) { // 3 million microseconds
+          if (!(trackedFuel.size() < 2)) {
+            trackedFuel.remove(i);
+          }
+        }
       }
-      index += 1;
     }
   }
 
@@ -70,9 +77,11 @@ public class TrackedFuel {
   /** returns the position of the fuel with a given ID */
   public Pose2d getFuelPoseFromID(Double id) {
     if (id != null) {
-      for (Fuel fuel : trackedFuel) {
-        if (fuel.id == id) {
-          return fuel.lastSeenPose;
+      if (trackedFuel.size() > 0) {
+        for (Fuel fuel : trackedFuel) {
+          if (fuel.id == id) {
+            return fuel.lastSeenPose;
+          }
         }
       }
       return null;

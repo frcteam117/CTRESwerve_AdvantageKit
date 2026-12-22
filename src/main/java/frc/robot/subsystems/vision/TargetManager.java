@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj.RobotController;
 import frc.robot.subsystems.vision.TrackedFuel.Fuel;
 import frc.robot.subsystems.vision.VisionIO.TFLiteResult;
 import java.util.ArrayList;
+import org.littletonrobotics.junction.Logger;
 
 public class TargetManager {
 
@@ -83,6 +84,7 @@ public class TargetManager {
             || (closest.lastSeenPose.getTranslation().getDistance(curRobotPose.getTranslation())
                 > pose.getTranslation().getDistance(curRobotPose.getTranslation()))) {
           if (pose != null) {
+            Logger.recordOutput("TargetManager/ClosestFuel/ID", fuel.id);
             closest = fuel;
           }
         }

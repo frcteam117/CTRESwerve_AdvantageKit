@@ -173,26 +173,18 @@ public class Vision extends SubsystemBase {
     }
 
     // Log summary data
-    // TargetManager.getClosestNonAmbiguousFuelPose();
-    // Logger.recordOutput(
-    //     "Vision/NonAmbiguousFuelPoses",
-    //     targetManager.getNonAmbiguousFuelPoses().toArray(new Pose2d[0]));
 
     // create list of all tracked fuel poses to publish to advantagescope
     var trackedFuel = targetManager.getTrackedFuel().getFuel();
+    Logger.recordOutput("TargetManager/NumberOfTrackedFuel", trackedFuel.size());
 
     for (int i = 0; i < trackedFuel.size(); i++) {
       var fuel = trackedFuel.get(i);
-      Logger.recordOutput("Vision/TrackedFuel_" + i + "/lastSeenPose", fuel.lastSeenPose);
-      Logger.recordOutput("Vision/TrackedFuel_" + i + "/lastSeenTimestamp", fuel.lastSeenTimeStamp);
+      Logger.recordOutput("TargetManager/TrackedFuel/" + i + "/lastSeenPose", fuel.lastSeenPose);
+      Logger.recordOutput(
+          "TargetManager/TrackedFuel/" + i + "/lastSeenTimestamp", fuel.lastSeenTimeStamp);
+      Logger.recordOutput("TargetManager/TrackedFuel/" + i + "/ID", fuel.id);
     }
-    // Logger.recordOutput(
-    //     "TargetManager/getClosestNonAmbiguousFuelPose",
-    //     targetManager.getClosestNonAmbiguousFuelPose());
-
-    // Logger.recordOutput(
-    //     "lastNonAmbiguousFuelPosesSize", targetManager.getLastNonAmbiguousFuelPoses().size());
-
     Logger.recordOutput("Vision/Summary/TagPoses", allTagPoses.toArray(new Pose3d[0]));
     Logger.recordOutput("Vision/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[0]));
     Logger.recordOutput(
