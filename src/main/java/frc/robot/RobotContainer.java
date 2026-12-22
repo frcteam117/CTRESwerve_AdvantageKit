@@ -211,12 +211,17 @@ public class RobotContainer {
 
     // Switch to X pattern when X button is pressed
     controller.cross().onTrue(Commands.runOnce(drive::stopWithX, drive));
-    // drive to first nonambiguous fuel in targetmanager list; experiment with whileTrue & onTrue
+    // drive to closest tracked fuel using fuel ID
+    // TODO: test if this still has the looping problem
     controller
         .square()
         .onTrue(
-            DriveCommands.driveToClosestNonAmbiguousFuel(
-                drive, () -> targetManager.getClosestNonAmbiguousFuelPose()));
+            DriveCommands.driveToClosestFuel(
+                drive,
+                (() ->
+                    targetManager
+                        .getTrackedFuel()
+                        .getFuelPoseFromID(targetManager.getClosestFuelID()))));
 
     // Reset gyro to 0° when B button is pressed
     controller

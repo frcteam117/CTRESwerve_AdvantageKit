@@ -183,9 +183,8 @@ public class Vision extends SubsystemBase {
 
     for (int i = 0; i < trackedFuel.size(); i++) {
       var fuel = trackedFuel.get(i);
-      Logger.recordOutput("Vision/TrackedFuel_" + fuel.index + "/lastSeenPose", fuel.lastSeenPose);
-      Logger.recordOutput(
-          "Vision/TrackedFuel_" + fuel.index + "/lastSeenTimestamp", fuel.lastSeenTimeStamp);
+      Logger.recordOutput("Vision/TrackedFuel_" + i + "/lastSeenPose", fuel.lastSeenPose);
+      Logger.recordOutput("Vision/TrackedFuel_" + i + "/lastSeenTimestamp", fuel.lastSeenTimeStamp);
     }
     // Logger.recordOutput(
     //     "TargetManager/getClosestNonAmbiguousFuelPose",

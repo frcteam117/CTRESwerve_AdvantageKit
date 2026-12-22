@@ -13,12 +13,14 @@ public class TrackedFuel {
   private List<Fuel> trackedFuel;
 
   public class Fuel {
-    public int index;
+    public double id;
     public Pose2d lastSeenPose;
     public double lastSeenTimeStamp;
 
-    public Fuel(int index, Pose2d initialPose, double initialTimeStamp) {
-      this.index = index;
+    public Fuel(Pose2d initialPose, double initialTimeStamp) {
+      // they need specific identification methods, but i'm not sure if this is best
+      // also #whatif2arethesame
+      this.id = Math.random();
       this.lastSeenPose = initialPose;
       this.lastSeenTimeStamp = initialTimeStamp;
     }
@@ -45,22 +47,38 @@ public class TrackedFuel {
       }
     }
     if (addFuel) {
-      trackedFuel.add(new Fuel(trackedFuel.size(), pose, timeStamp));
+      trackedFuel.add(new Fuel(pose, timeStamp));
     }
   }
 
   /** removes all fuel that havent been seen in 3 seconds or more from trackedFuel */
   public void clearOutdatedFuel() {
+    int index = 0;
     for (Fuel fuel : trackedFuel) {
       double timeSinceSeen = RobotController.getFPGATime() - fuel.lastSeenTimeStamp;
-      if (timeSinceSeen > 300) { // in microseconds: CHECK IF 300 IS RIGHT
-        trackedFuel.remove(fuel.index);
+      if (timeSinceSeen > 3000000) { // 3 million microseconds
+        trackedFuel.remove(index);
       }
+      index += 1;
     }
   }
 
   public List<Fuel> getFuel() {
     return trackedFuel;
+  }
+
+  /** returns the position of the fuel with a given ID */
+  public Pose2d getFuelPoseFromID(Double id) {
+    if (id != null) {
+      for (Fuel fuel : trackedFuel) {
+        if (fuel.id == id) {
+          return fuel.lastSeenPose;
+        }
+      }
+      return null;
+    } else {
+      return null;
+    }
   }
 
   /** Checks if pose1 is within an acceptable offset of pose2 */

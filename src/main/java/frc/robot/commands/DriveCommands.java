@@ -354,6 +354,7 @@ public class DriveCommands {
   public static Command driveAndAlignToTarget(
       Drive drive, Supplier<Pose2d> poseSupplier, double distBuffer) {
     // returns SimpleDriveToPose with the pose target adjusted for align angle & distance buffer
+    // and returns empty command if the posesupplier is null
     return new ConditionalCommand(
         Commands.none(),
         new SimpleDriveToPose(
@@ -387,7 +388,7 @@ public class DriveCommands {
         () -> poseSupplier.get() == null);
   }
 
-  public static Command driveToClosestNonAmbiguousFuel(Drive drive, Supplier<Pose2d> poseSupplier) {
+  public static Command driveToClosestFuel(Drive drive, Supplier<Pose2d> poseSupplier) {
     return driveAndAlignToTarget(drive, poseSupplier, fuelDiameter * 4);
   }
 }
