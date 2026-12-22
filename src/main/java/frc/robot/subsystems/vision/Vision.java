@@ -77,7 +77,7 @@ public class Vision extends SubsystemBase {
     for (int cameraIndex = 0; cameraIndex < io.length; cameraIndex++) {
       // Update disconnected alert
       disconnectedAlerts[cameraIndex].set(!inputs[cameraIndex].connected);
-      if (gate && cameraIndex == 0) {
+      if (gate && cameraIndex == 1) {
         continue;
       }
 

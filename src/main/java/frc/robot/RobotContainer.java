@@ -18,6 +18,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.PoseFactory;
 import frc.robot.generated.TunerConstants;
 // import frc.robot.subsystems.can_range.RangeSubsystem;
 import frc.robot.subsystems.drive.Drive;
@@ -50,6 +51,9 @@ public class RobotContainer {
   // Controller
   private final CommandPS5Controller controller = new CommandPS5Controller(0);
   private final CommandPS5Controller controller2 = new CommandPS5Controller(0);
+
+  // Pose Commands
+  private final PoseFactory poseFactory;
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -140,6 +144,8 @@ public class RobotContainer {
         break;
     }
 
+    poseFactory = new PoseFactory(drive, vision);
+
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
 
@@ -183,7 +189,7 @@ public class RobotContainer {
             () -> -controller.getRightX()));
 
     // Lock to 0° when A button is held
-    
+
     controller
         .triangle()
         .whileTrue(
@@ -193,7 +199,6 @@ public class RobotContainer {
                 () -> -controller.getLeftX(),
                 () -> -controller.getRightY(),
                 () -> -controller.getRightX()));
-    
 
     // controller.L1().onTrue(DriveCommands.setCoastMode(drive, true));
 
@@ -222,7 +227,7 @@ public class RobotContainer {
     controller.povLeft().whileTrue(LEDCommands.saveThePlanet(led));
     controller.povRight().whileTrue(LEDCommands.haveAnEpisode(led));
 
-    // controller.R3().whileTrue(PoseFactory.poseAlign1());
+    controller.R3().whileTrue(poseFactory.poseAlign1());
   }
 
   /**

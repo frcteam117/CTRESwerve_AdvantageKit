@@ -28,14 +28,21 @@ public class SimpleDriveToPose extends Command {
               Math.PI * 2, Math.PI * 4) // Max velocity (rad/s), max acceleration (rad/s^2)
           );
 
+  private boolean precise = false;
+
   private boolean gateCams = false;
 
   public SimpleDriveToPose(
-      Drive drive, Supplier<Pose2d> targetPoseSupplier, boolean gateCams, Vision vision) {
+      Drive drive,
+      Supplier<Pose2d> targetPoseSupplier,
+      boolean gateCams,
+      Vision vision,
+      boolean precise) {
     this.drive = drive;
     this.targetPoseSupplier = targetPoseSupplier;
     this.gateCams = gateCams;
     this.vision = vision;
+    this.precise = precise;
     // Continuous input wrapping prevents the robot from taking the long way around (e.g. 350 deg)
     headingController.enableContinuousInput(-Math.PI, Math.PI);
     translationController.setTolerance(0.01);
@@ -44,8 +51,9 @@ public class SimpleDriveToPose extends Command {
     addRequirements(drive);
   }
   /** Overload for a static target pose */
-  public SimpleDriveToPose(Drive drive, Pose2d targetPose, boolean gateCams, Vision vision) {
-    this(drive, () -> targetPose, gateCams, vision);
+  public SimpleDriveToPose(
+      Drive drive, Pose2d targetPose, boolean gateCams, Vision vision, boolean precise) {
+    this(drive, () -> targetPose, gateCams, vision, precise);
   }
 
   @Override
@@ -70,8 +78,13 @@ public class SimpleDriveToPose extends Command {
     // 2. Calculate linear velocity magnitude directed toward the target, clamped to physical limits
     // Distance error is positive, so calculate speed needed to close distance:
     double linearVelocityScalar = Math.abs(translationController.calculate(distanceError, 0.0));
-    linearVelocityScalar =
-        MathUtil.clamp(linearVelocityScalar, 0.0, drive.getMaxLinearSpeedMetersPerSec() / 2);
+    if (precise) {
+      linearVelocityScalar =
+          MathUtil.clamp(linearVelocityScalar, 0.0, drive.getMaxLinearSpeedMetersPerSec() / 16);
+    } else {
+      linearVelocityScalar =
+          MathUtil.clamp(linearVelocityScalar, 0.0, drive.getMaxLinearSpeedMetersPerSec() / 2);
+    }
     // 3. Convert scalar velocity to field-relative X and Y components
     double xVelocity = 0.0;
     double yVelocity = 0.0;

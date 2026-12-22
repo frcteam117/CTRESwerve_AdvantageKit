@@ -12,14 +12,14 @@ public class PoseFactory {
   public static SimpleDriveToPose drivetoPose1;
 
   public PoseFactory(Drive drive, Vision vision) {
-    Translation2d alignPose2dtrans1 = new Translation2d(15, 6);
-    Rotation2d alignPose2drotat1 = new Rotation2d(Units.degreesToRadians(0));
+    Translation2d alignPose2dtrans1 = new Translation2d(2.598, 7.560);
+    Rotation2d alignPose2drotat1 = new Rotation2d(Units.degreesToRadians(-90));
     Pose2d alignPose2d1 = new Pose2d(alignPose2dtrans1, alignPose2drotat1);
 
-    drivetoPose1 = new SimpleDriveToPose(drive, alignPose2d1, false, vision);
+    drivetoPose1 = new SimpleDriveToPose(drive, alignPose2d1, true, vision, true);
   }
 
-  public static Command poseAlign1() {
+  public Command poseAlign1() {
     return drivetoPose1;
   }
 }
