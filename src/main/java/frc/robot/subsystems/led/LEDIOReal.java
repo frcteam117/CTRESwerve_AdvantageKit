@@ -3,7 +3,6 @@ package frc.robot.subsystems.led;
 import static frc.robot.subsystems.led.LEDConstants.*;
 
 import com.ctre.phoenix6.hardware.CANdle;
-import frc.robot.subsystems.led.LEDConstants.LEDState;
 
 public class LEDIOReal implements LEDIO {
   private static final CANdle candle = new CANdle(CAN_ID, kCANBus);

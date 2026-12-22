@@ -9,10 +9,12 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.vision.Vision;
 import java.util.function.Supplier;
 
 public class SimpleDriveToPose extends Command {
   private final Drive drive;
+  private final Vision vision;
   private final Supplier<Pose2d> targetPoseSupplier;
   // Translation controller drives distance error toward 0
   private final PIDController translationController = new PIDController(3.5, 0.3, 0.0);
@@ -26,24 +28,35 @@ public class SimpleDriveToPose extends Command {
               Math.PI * 2, Math.PI * 4) // Max velocity (rad/s), max acceleration (rad/s^2)
           );
 
-  public SimpleDriveToPose(Drive drive, Supplier<Pose2d> targetPoseSupplier) {
+  private boolean gateCams = false;
+
+  public SimpleDriveToPose(
+      Drive drive, Supplier<Pose2d> targetPoseSupplier, boolean gateCams, Vision vision) {
     this.drive = drive;
     this.targetPoseSupplier = targetPoseSupplier;
+    this.gateCams = gateCams;
+    this.vision = vision;
     // Continuous input wrapping prevents the robot from taking the long way around (e.g. 350 deg)
     headingController.enableContinuousInput(-Math.PI, Math.PI);
-    translationController.setTolerance(0.02); // 2 cm tolerance
-    headingController.setTolerance(Math.toRadians(2.0)); // 2 deg tolerance
+    translationController.setTolerance(0.01);
+    translationController.setIZone(0.15);
+    headingController.setTolerance(Math.toRadians(1.0)); // 2 deg tolerance
     addRequirements(drive);
   }
   /** Overload for a static target pose */
-  public SimpleDriveToPose(Drive drive, Pose2d targetPose) {
-    this(drive, () -> targetPose);
+  public SimpleDriveToPose(Drive drive, Pose2d targetPose, boolean gateCams, Vision vision) {
+    this(drive, () -> targetPose, gateCams, vision);
   }
 
   @Override
   public void initialize() {
     translationController.reset();
     headingController.reset(drive.getPose().getRotation().getRadians());
+    if (gateCams) {
+      DriveCommands.gateCams(vision);
+    } else {
+      DriveCommands.ungateCams(vision);
+    }
   }
 
   @Override
@@ -79,6 +92,7 @@ public class SimpleDriveToPose extends Command {
 
   @Override
   public void end(boolean interrupted) {
+    DriveCommands.ungateCams(vision);
     drive.stop();
   }
 

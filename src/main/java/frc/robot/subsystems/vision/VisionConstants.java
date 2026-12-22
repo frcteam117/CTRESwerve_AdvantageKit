@@ -8,14 +8,13 @@
 package frc.robot.subsystems.vision;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import frc.robot.util.BunnybotsFieldConstants;
 
 public class VisionConstants {
   // AprilTag layout
-  public static AprilTagFieldLayout aprilTagLayout =
-      AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
+  public static AprilTagFieldLayout aprilTagLayout = BunnybotsFieldConstants.FIELD;
 
   // Camera names, must match names configured on coprocessor
   public static String camera0Name = "Jessie0";
@@ -26,10 +25,12 @@ public class VisionConstants {
   // (Not used by Limelight, configure in web UI instead)
   // in meters
   public static Transform3d robotToCamera0 =
-      new Transform3d(0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 3, Math.toRadians(180)));
+      new Transform3d(0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 3, Math.toRadians(0)));
   public static Transform3d robotToCamera1 =
-      new Transform3d(0.265, -0.244, 0.220, new Rotation3d(0, Math.PI / 3, -Math.PI / 2));
-  public static Transform3d robotToCamera2 = new Transform3d(); // NEED TO ADD
+      new Transform3d(0.07, -0.19, 0.53, new Rotation3d(0, Math.PI / 2, -Math.PI / 2));
+  public static Transform3d robotToCamera2 =
+      new Transform3d(
+          -0.292, 0.252, 0.220, new Rotation3d(0, -Math.PI / 4, Math.toRadians(135))); // GREN
 
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;

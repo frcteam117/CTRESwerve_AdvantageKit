@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.vision.Vision;
 import frc.robot.util.TunableDouble;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
@@ -321,6 +322,14 @@ public class DriveCommands {
   // Create the constraints to use while pathfinding
   static PathConstraints constraints =
       new PathConstraints(2, 2.0, Units.degreesToRadians(540), Units.degreesToRadians(720));
+
+  public static Command gateCams(Vision vision) {
+    return Commands.runOnce(() -> vision.gateCams());
+  }
+
+  public static Command ungateCams(Vision vision) {
+    return Commands.runOnce(() -> vision.ungateCams());
+  }
 
   // Since AutoBuilder is configured, we can use it to build pathfinding commands
   /*

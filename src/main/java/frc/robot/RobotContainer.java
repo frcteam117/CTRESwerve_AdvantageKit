@@ -17,7 +17,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.commands.AlignPoses;
 import frc.robot.commands.DriveCommands;
 import frc.robot.generated.TunerConstants;
 // import frc.robot.subsystems.can_range.RangeSubsystem;
@@ -31,6 +30,7 @@ import frc.robot.subsystems.led.*;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.VisionIO;
+import frc.robot.subsystems.vision.VisionIOPhotonVision;
 import frc.robot.subsystems.vision.VisionIOPhotonVisionSim;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
@@ -44,12 +44,12 @@ public class RobotContainer {
   // Subsystems
   private final Drive drive;
   private final Vision vision;
-  private final AlignPoses alignPoses;
   private final LEDSubsystem led;
   // private final RangeSubsystem range;
 
   // Controller
   private final CommandPS5Controller controller = new CommandPS5Controller(0);
+  private final CommandPS5Controller controller2 = new CommandPS5Controller(0);
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -71,14 +71,13 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         vision =
             new Vision(
-                drive::addVisionMeasurement // ,
-                // new VisionIOPhotonVision(
-                //    VisionConstants.camera0Name, VisionConstants.robotToCamera0),
-                // new VisionIOPhotonVision(
-                //    VisionConstants.camera1Name, VisionConstants.robotToCamera1) // ,
-                // new VisionIOPhotonVision(
-                // VisionConstants.camera2Name, VisionConstants.robotToCamera2)
-                );
+                drive::addVisionMeasurement,
+                new VisionIOPhotonVision(
+                    VisionConstants.camera0Name, VisionConstants.robotToCamera0),
+                new VisionIOPhotonVision(
+                    VisionConstants.camera1Name, VisionConstants.robotToCamera1),
+                new VisionIOPhotonVision(
+                    VisionConstants.camera2Name, VisionConstants.robotToCamera2));
 
         // range = null;
         // range = new RangeSubsystem(new RangeIOCanRange());
@@ -117,13 +116,10 @@ public class RobotContainer {
                 drive::addVisionMeasurement,
                 // new VisionIOPhotonVisionSim(
                 //    VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera1Name,
-                    VisionConstants.robotToCamera1,
-                    drive::getPose) // ,
                 // new VisionIOPhotonVisionSim(
-                //     VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose)
-                );
+                //    VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose),
+                new VisionIOPhotonVisionSim(
+                    VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose));
         // range = null;
         break;
 
@@ -165,7 +161,6 @@ public class RobotContainer {
 
     NamedCommands.registerCommand("turnOnCoast", DriveCommands.setCoastMode(drive, true));
 
-    alignPoses = new AlignPoses(drive);
     // Configure button bindings
 
     configureButtonBindings();
@@ -179,16 +174,16 @@ public class RobotContainer {
    */
   private void configureButtonBindings() {
     // Default command, normal field-relative drive
-    /*
+
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
             drive,
             () -> -controller.getLeftY() * 0.8,
             () -> -controller.getLeftX() * 0.8,
             () -> -controller.getRightX()));
-    */
 
     // Lock to 0° when A button is held
+    
     controller
         .triangle()
         .whileTrue(
@@ -198,8 +193,9 @@ public class RobotContainer {
                 () -> -controller.getLeftX(),
                 () -> -controller.getRightY(),
                 () -> -controller.getRightX()));
+    
 
-    controller.L1().onTrue(DriveCommands.setCoastMode(drive, true));
+    // controller.L1().onTrue(DriveCommands.setCoastMode(drive, true));
 
     // controller.L2().onTrue(DriveCommands.pathFind(drive));
     // controller.L2().onFalse(DriveCommands.cancelPath(drive));
@@ -221,10 +217,12 @@ public class RobotContainer {
                 .ignoringDisable(true));
 
     led.setDefaultCommand(LEDCommands.showSchoolSpirit(led));
-    controller.povDown().whileTrue(LEDCommands.comeOutToParents(led));
-    controller.povUp().whileTrue(LEDCommands.grabSomeGasoline(led));
+    controller.L2().whileTrue(LEDCommands.comeOutToParents(led));
+    controller.R2().whileTrue(LEDCommands.grabSomeGasoline(led));
     controller.povLeft().whileTrue(LEDCommands.saveThePlanet(led));
     controller.povRight().whileTrue(LEDCommands.haveAnEpisode(led));
+
+    // controller.R3().whileTrue(PoseFactory.poseAlign1());
   }
 
   /**
